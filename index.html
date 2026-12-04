@@ -232,7 +232,7 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
  });
  $('ab').onclick=closeApp;$('ahome').onclick=closeApp;
  fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);
- ['gesturestart','gesturechange','dblclick','contextmenu','touchmove'].forEach(function(e){document.addEventListener(e,function(ev){if(ev.type=='touchmove'&&ev.target.closest&&ev.target.closest('.wxs,.wxmsg,.sfs'))return;ev.preventDefault()},{passive:false})});
+ ['gesturestart','gesturechange','dblclick','contextmenu','touchmove'].forEach(function(e){document.addEventListener(e,function(ev){if(ev.type=='touchmove'&&ev.target.closest&&ev.target.closest('.wxs,.wxmsg,.sfs,.sxb,.sxdd,.wls'))return;ev.preventDefault()},{passive:false})});
 })();
 </script>
 <script>
@@ -288,7 +288,7 @@ h+='<div class="wxg'+(me?' me':'')+'"><div class="wxa">'+av(me?'me':cur)+'</div>
 var b=$('wm');b.innerHTML=h;b.scrollTop=b.scrollHeight}
 function chat(id){cur=id;delete UN[id];S._un=UN;save();var c=by(id),el=$('ac');el.innerHTML='<div class="wx" style="background:#f9f9f9"><div class="wxt"><button class="wxc" data-a="back">'+I.bk.replace('<svg','<svg style="width:20px;height:28px"')+'</button><div class="wxpill">'+av(id)+c.n+I.chv+'</div><button class="wxc" data-a="more">'+I.mo+'</button></div><div class="wxmsg" id="wm"></div><div class="wxbot"><div class="wxbar"><button class="wxc" data-a="plus">'+I.plus+'</button><div class="in"><input id="wi" placeholder="Type a message..."></div><button class="sd" data-a="send">'+I.up+'</button></div></div><div class="wxh" data-a="exit"><i></i></div></div>';bubbles();$('wi').onkeydown=function(e){if(e.key=='Enter'){e.preventDefault();send()}}}
 function add(id,me,t){(S[id]=S[id]||[]).push([me,t,Date.now()]);live[id]=Date.now();save()}
-function send(txt){var i=$('wi'),t=txt||(i&&i.value.trim());if(!t)return;var id=cur;add(id,1,t);if(i)i.value='';bubbles();var c=by(id);setTimeout(function(){add(id,0,c.r[Math.random()*c.r.length|0]);if(cur==id)bubbles();else{UN[id]=1;S._un=UN;save()}},1100+Math.random()*900)}
+function send(txt){var i=$('wi'),t=txt||(i&&i.value.trim());if(!t)return;var id=cur;if(!window.APIX||!APIX.ready()){APIX&&APIX.toast('请先在 设置 › 更多功能 › API 管理 中配置密钥和地址');return}add(id,1,t);if(i)i.value='';bubbles();var c=by(id),h=(S[id]||[]).slice(-20).map(function(m){return{role:m[0]?'user':'assistant',content:m[1]}});h.unshift({role:'system',content:'你是「'+c.n+'」，正在和用户聊天。请以该角色身份自然、简短地回复。'});APIX.chat(h).then(function(r){add(id,0,r);if(cur==id)bubbles();else{UN[id]=1;S._un=UN;save()}},function(e){APIX.toast('对话失败：'+e.message)})}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#ac .wx [data-o],#ac .wx [data-a],#ac .wx [data-x]');if(!t)return;
 if(t.dataset.o)return chat(t.dataset.o);
 if(t.dataset.x!=null){S[cur].splice(+t.dataset.x,1);save();return bubbles()}
@@ -340,6 +340,140 @@ else if(a=='back')back();else if(a=='fwd')forw();else if(a=='reload'){$('sf').sr
 else if(a=='share'){if(cur&&navigator.share)navigator.share({url:cur}).catch(function(){});else if(cur&&navigator.clipboard){navigator.clipboard.writeText(cur);toast('链接已拷贝')}else toast('没有可分享的页面')}
 else if(a=='book'){if(cur){var h=cur.replace(/^https?:\/\/(www\.)?/,'');if(!R.some(function(r){return r.u==h})){R.push({t:h.split('/')[0],u:h,i:'t1'});save();rl()}toast('已加入阅读列表')}else $('sl').scrollIntoView({behavior:'smooth'})}});
 window.APPS['Safari']={title:'Safari',full:1,render:home};
+})();
+</script>
+<script>
+(function(){
+var KEY='api_cfg_v1',$=function(i){return document.getElementById(i)};
+var cfg={key:'',url:'',model:'gpt-4o',models:[{id:'gpt-4o',name:'GPT-4o'},{id:'gpt-4o-mini',name:'GPT-4o mini'},{id:'gpt-4.1',name:'GPT-4.1'},{id:'deepseek-chat',name:'DeepSeek Chat'}],
+sub:{voice:{on:0,url:'',key:'',model:''},img:{on:0,url:'',key:'',model:''},extra:{on:0,url:'',key:'',model:''}},adv:{timeout:60,conc:3,retry:1,log:1},logs:[],ok:null};
+try{var z=JSON.parse(localStorage.getItem(KEY)||'null');if(z)for(var k in z)cfg[k]=z[k]}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ic(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
+var P={back:'<path d="M15 3.5L6.5 12l8.5 8.5"/>',srch:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+scan:'<path d="M4 9V6a2 2 0 012-2h3M15 4h3a2 2 0 012 2v3M20 15v3a2 2 0 01-2 2h-3M9 20H6a2 2 0 01-2-2v-3M8.5 12h7"/>',
+user:'<circle cx="12" cy="7.5" r="3.6"/><path d="M5 20.5c0-3.6 3-6 7-6s7 2.4 7 6"/>',
+shield:'<path d="M12 3l7 2.8v5.6c0 4.4-3 7.8-7 9.6-4-1.8-7-5.2-7-9.6V5.8z"/><path d="M8.8 12l2.4 2.4 4-4.4"/>',
+dev:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11.5 18h1"/>',
+cloud:'<path d="M7 18.5a4.5 4.5 0 01-.6-8.96A6 6 0 0117.7 8.5 4 4 0 0117 18.5z"/><path d="M12 11.5v5M9.5 14h5"/>',
+bell:'<path d="M6 17V11a6 6 0 0112 0v6l1.5 1.5h-15zM10 21h4"/>',
+spk:'<path d="M3.5 9.5h3L11 6v12l-4.5-3.5h-3z"/><path d="M14.5 9.5a3.5 3.5 0 010 5M17.5 7a7 7 0 010 10"/>',
+brush:'<path d="M20 4c-3.5.5-7.500 4-9 8l2.500 2.500c4-1.500 7.500-5.500 8-9z"/><path d="M10.500 12.500L7 14c-1.500 1-1 3.500-3 5 3 .5 6 0 7-2.500"/>',
+flask:'<path d="M9.500 3h5M10 3v6L4.500 18.500A1.500 1.500 0 005.800 21h12.400a1.500 1.500 0 001.300-2.500L14 9V3M7.500 15h9"/>',
+layers:'<path d="M12 3l9 4.500-9 4.500-9-4.500z"/><path d="M3 12l9 4.500 9-4.500M3 16.500L12 21l9-4.500"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.700h.01"/>',
+chv:'<path d="M8 4l8 8-8 8"/>',key:'<circle cx="7.500" cy="16.500" r="3.500"/><path d="M10 14L20 4M16.500 7.500l2.500 2.500M14 10l2 2"/>',
+cube:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/>',
+link:'<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>',
+eye:'<path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V7a3 3 0 013-3h8"/>',
+down:'<path d="M6 9l6 6 6-6"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4"/>',
+code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/>',pulse:'<path d="M2.500 12H7l2-6 4 12 2-6h6.500"/>',
+bars:'<path d="M7 19v-4M12 19V9M17 19v-8"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0013 0M12 17.500V21"/>',
+img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="M3.500 17l5-4.500 4 3.500 3-2.500 5 4"/>',
+srv:'<rect x="3.500" y="4" width="17" height="6.500" rx="2.500"/><rect x="3.500" y="13.500" width="17" height="6.500" rx="2.500"/><path d="M7 7.200h.01M7 16.800h.01M11 7.200h6M11 16.800h6"/>',
+puz:'<path d="M10 4.500a2 2 0 114 0V6h3.500A1.500 1.500 0 0119 7.500V11h-1.500a2 2 0 100 4H19v3.500a1.500 1.500 0 01-1.500 1.500H14v-1.500a2 2 0 10-4 0V20H6.500A1.500 1.500 0 015 18.500V15h1.500a2 2 0 100-4H5V7.500A1.500 1.500 0 016.500 6H10z"/>',
+sld:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/>',
+doc:'<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9.500 7V4.500h5V7"/>',
+chk:'<path d="M5 12.500l4.500 4.500L19 7"/>',dl:'<path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 20h14"/>'};
+var Aa='<svg viewBox="0 0 24 24"><text x="1" y="17.500" font-size="15" fill="currentColor" font-family="-apple-system,sans-serif">Aa</text></svg>';
+var css='.sx{--u:calc(min(100vw,500px)/1086);position:absolute;inset:0;max-width:500px;margin:0 auto;background:#fafafa;color:#111;font-family:-apple-system,"SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;font-size:30u;display:flex;flex-direction:column}.sx *{box-sizing:border-box}.sx button{font:inherit;border:0;background:none;color:inherit;padding:0;cursor:pointer}.sx input{font-family:inherit;color:#111;-webkit-user-select:text;user-select:text}.sx svg{display:block;flex:none}'
++'.sxh{position:relative;display:flex;align-items:center;justify-content:center;height:80u;margin-top:calc(env(safe-area-inset-top,0px) + 22u);flex:none}.sxh h1{margin:0;font-size:38u;font-weight:500}.sxh .l,.sxh .r{position:absolute;top:50%;transform:translateY(-50%);width:60u;height:60u;display:flex;align-items:center;justify-content:center}.sxh .l{left:22u}.sxh .r{right:22u}.sxh .l svg,.sxh .r svg{width:44u;height:44u}'
++'.sxb{flex:1;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;padding:20u 33u 120u}'
++'.sxc{position:relative;background:#fff;border-radius:44u;box-shadow:0 2u 14u rgba(0,0,0,.035);margin-bottom:27u}.sxg{padding:6u 0}'
++'.sxp{display:flex;align-items:center;height:189u;padding:0 46u 0 31u}.sxp .av{width:138u;height:138u;border-radius:30u;background:#dedede;color:#f6f6f6;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}.sxp .av svg{width:90u;height:90u;fill:currentColor;stroke:none;margin-bottom:-6u}.sxp .nm{flex:1;margin-left:34u}.sxp b{display:block;font-size:36u;font-weight:500;line-height:46u}.sxp i{display:block;font-style:normal;font-size:25u;color:#9a9a9a;line-height:40u}.sxp .sc svg{width:48u;height:48u}'
++'.sxr{display:flex;align-items:center;height:78u;padding-left:35u;cursor:pointer}.sxr .i{width:44u;height:44u;margin-right:43u;color:#222}.sxr .i svg{width:44u;height:44u}.sxr .tt{flex:1;height:100%;display:flex;align-items:center;justify-content:space-between;padding-right:34u;font-size:33u;border-bottom:1.5u solid #ececec}.sxr:last-child .tt{border-bottom:0}.sxr .tt svg{width:26u;height:26u;color:#8a8a8a}'
++'.sxa{padding:19u 0 0}.sxa .hd{display:flex;align-items:center;height:97u;padding:0 33u 0 34u;border-bottom:1.5u solid #efefef}.sxa .bx{width:90u;height:90u;border-radius:22u;background:#f1f1f1;display:flex;align-items:center;justify-content:center;flex:none}.sxa .bx svg{width:48u;height:48u}.sxa .hd .tx{flex:1;margin-left:34u}.sxa .hd b{display:block;font-size:30u;font-weight:500;line-height:38u}.sxa .hd i{display:block;font-style:normal;font-size:24u;color:#8a8a8a;line-height:34u}'
++'.sxa .pl{display:flex;align-items:center;gap:14u;height:42u;padding:0 22u 0 20u;border-radius:21u;background:#f1f1f1;font-size:24u}.sxa .pl u{width:13u;height:13u;border-radius:50%;background:#bbb}.sxa .pl.on u{background:#333}'
++'.sxf{display:flex;align-items:center;height:75u;padding:0 33u 0 46u}.sxf .lbl{display:flex;align-items:center;width:313u;flex:none;font-size:27u}.sxf .lbl svg{width:36u;height:36u;margin-right:29u;color:#222}'
++'.sxi{flex:1;min-width:0;position:relative;display:flex;align-items:center;height:56u;border-radius:22u;border:2u solid #e5e5e5;background:#fbfbfb;padding:0 14u 0 22u;font-size:27u}.sxi input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:27u;height:100%}.sxi input::placeholder{color:#8f8f8f}.sxi button{width:44u;height:44u;display:flex;align-items:center;justify-content:center}.sxi button svg{width:32u;height:32u}.sxi span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.sxcp{width:66u;height:56u;border-radius:22u;border:2u solid #e5e5e5;background:#fbfbfb;margin-left:20u;display:flex;align-items:center;justify-content:center;flex:none}.sxcp svg{width:32u;height:32u}'
++'.sxdd{position:absolute;left:0;right:0;top:62u;z-index:20;background:#fff;border-radius:24u;box-shadow:0 8u 36u rgba(0,0,0,.14);max-height:420u;overflow-y:auto;padding:8u 0}.sxdd div{display:flex;align-items:center;justify-content:space-between;height:70u;padding:0 26u;font-size:27u}.sxdd div svg{width:30u;height:30u}'
++'.sxo{padding:18u 18u 18u}.sxo h3{margin:0 0 0 17u;font-size:27u;font-weight:500;line-height:41u;height:41u}.sxo .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:11u;margin-top:0}.sxo .tl{height:146u;border-radius:26u;border:2u solid #ececec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4u}.sxo .tl svg{width:36u;height:36u;margin-bottom:6u}.sxo .tl b{font-size:28u;font-weight:500;line-height:34u}.sxo .tl i{font-style:normal;font-size:21u;color:#8a8a8a;line-height:28u}'
++'.sxl{display:flex;align-items:center;height:81u;padding-left:45u;cursor:pointer}.sxl.s{height:91u}.sxl .i{width:44u;height:44u;margin-right:45u;color:#222}.sxl .i svg{width:44u;height:44u}.sxl .tt{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:space-between;padding-right:33u;border-bottom:1.5u solid #ececec}.sxl:last-child .tt{border-bottom:0}.sxl .tt b{display:block;font-size:28u;font-weight:500;line-height:34u}.sxl .tt i{display:block;font-style:normal;font-size:21u;color:#777;line-height:30u}.sxl .tt>svg{width:26u;height:26u;color:#8a8a8a}.sxl .tt .m{flex:1;min-width:0}.sxl .tt .m i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.sxw{width:76u;height:44u;border-radius:22u;background:#dcdcdc;position:relative;transition:background .2s;flex:none}.sxw:after{content:"";position:absolute;left:4u;top:4u;width:36u;height:36u;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1u 4u rgba(0,0,0,.2)}.sxw.on{background:#333}.sxw.on:after{left:36u}'
++'.sxbt{display:flex;align-items:center;justify-content:center;gap:12u;height:84u;border-radius:42u;background:#2b2b2b;color:#fff;font-size:29u;margin:0 0 27u;width:100%}.sxbt.gy{background:#fff;color:#222;box-shadow:0 2u 14u rgba(0,0,0,.05)}.sxbt svg{width:34u;height:34u}.sxn{font-size:23u;color:#999;line-height:34u;margin:-8u 20u 27u}.sxe{text-align:center;color:#aaa;font-size:27u;padding:80u 0}'
++'.sxlg{padding:20u 36u;border-bottom:1.5u solid #efefef;font-size:25u;line-height:36u}.sxlg:last-child{border:0}.sxlg b{font-weight:500;font-size:27u}.sxlg i{font-style:normal;color:#999;font-size:22u}.sxlg .er{color:#d33}';
+var stl=document.createElement('style');stl.textContent=css.replace(/(-?\d*\.?\d+)u(?![a-zA-Z\-])/g,'calc($1*var(--u))');document.head.appendChild(stl);
+function tw(m){var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);background:rgba(40,40,40,.9);color:#fff;font-size:14px;padding:10px 18px;border-radius:20px;z-index:99998;max-width:80vw;text-align:center';document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+var el,stack=['root'],dd=0,show=0,busy=0,fz=0,sdd='',fzs='';
+function base(u){return String(u||'').trim().replace(/\/+$/,'')}
+function ready(){return !!(cfg.key&&base(cfg.url))}
+function curName(){var m=cfg.models.filter(function(x){return x.id==cfg.model})[0];return m?m.name:(cfg.model||'选择模型')}
+function log(o){if(!cfg.adv.log)return;cfg.logs.unshift(o);cfg.logs=cfg.logs.slice(0,60);save()}
+function req(path,body,method,sub){var s=sub?cfg.sub[sub]:null,u=base(s&&s.url?s.url:cfg.url),k=(s&&s.key)||cfg.key;
+if(!u||!k)return Promise.reject(new Error('请先在 设置 › 更多功能 › API 管理 中填写密钥和连接地址'));
+if(busy>=cfg.adv.conc)return Promise.reject(new Error('并发请求已达上限（'+cfg.adv.conc+'）'));
+var left=+cfg.adv.retry||0,t0=Date.now();busy++;
+function once(){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},(+cfg.adv.timeout||60)*1000);
+return fetch(u+path,{method:method||'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:body?JSON.stringify(body):undefined,signal:ac.signal}).then(function(r){clearTimeout(tm);return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error('HTTP '+r.status+((j&&j.error&&(j.error.message||j.error))?'：'+(j.error.message||j.error):''));if(!j)throw new Error('返回内容不是 JSON');return j})},function(e){clearTimeout(tm);throw new Error(e.name=='AbortError'?'请求超时':'网络错误或跨域被拦截')})}
+function go(){return once().catch(function(e){if(left-->0)return go();throw e})}
+return go().then(function(j){busy--;cfg.ok=true;log({t:Date.now(),m:(method||'POST')+' '+path,model:body&&body.model||'',ms:Date.now()-t0,ok:1});save();return j},function(e){busy--;cfg.ok=false;log({t:Date.now(),m:(method||'POST')+' '+path,model:body&&body.model||'',ms:Date.now()-t0,ok:0,msg:e.message});save();throw e})}
+window.APIX={ready:ready,toast:tw,chat:function(msgs){return req('/chat/completions',{model:cfg.model,messages:msgs,stream:false}).then(function(j){var c=j.choices&&j.choices[0],t=c&&(c.message&&c.message.content||c.text);if(!t)throw new Error('接口未返回内容');return String(t).trim()})}};
+function getPath(p){return p.split('.').reduce(function(o,k){return o[k]},cfg)}
+function setPath(p,v){var a=p.split('.'),l=a.pop(),o=a.reduce(function(o,k){return o[k]},cfg);o[l]=v;save()}
+function stats(){var L=cfg.logs,n=L.length,ok=L.filter(function(x){return x.ok}).length,avg=ok?Math.round(L.filter(function(x){return x.ok}).reduce(function(a,x){return a+x.ms},0)/ok):0;
+var en=(ready()?1:0)+['voice','img','extra'].filter(function(k){return cfg.sub[k].on}).length;
+return{en:en,st:!ready()?'未配置':!n?'待测试':L[0].ok?'正常':'异常',av:n?Math.round(ok/n*100)+'%':'--',ms:ok?avg+' ms':'-- ms'}}
+function head(t,r){return '<div class="sxh"><button class="l" data-a="back">'+ic(P.back)+'</button><h1>'+t+'</h1>'+(r?'<button class="r" data-a="toast:搜索暂未开放">'+ic(P.srch)+'</button>':'')+'</div>'}
+function sw(k,on){return '<div class="sxw'+(on?' on':'')+'" data-a="sw:'+k+'"></div>'}
+function lrow(i,t,s,a,sm){return '<div class="sxl'+(sm?' s':'')+'" data-a="'+a+'"><div class="i">'+ic(P[i])+'</div><div class="tt"><div class="m"><b>'+t+'</b><i>'+s+'</i></div>'+ic(P.chv)+'</div></div>'}
+function srow(i,t,a){return '<div class="sxr" data-a="'+a+'"><div class="i">'+(i=='Aa'?Aa:ic(P[i]))+'</div><div class="tt"><span>'+t+'</span>'+ic(P.chv)+'</div></div>'}
+function frow(i,t,inner){return '<div class="sxf"><div class="lbl">'+ic(P[i])+t+'</div>'+inner+'</div>'}
+function inp(path,ph,type,extra){return '<div class="sxi"><input data-k="'+path+'" type="'+(type||'text')+'" placeholder="'+esc(ph||'')+'" value="'+esc(getPath(path))+'" autocomplete="off" autocapitalize="off" spellcheck="false">'+(extra||'')+'</div>'}
+var SUBS={voice:['语音 API','语音合成、语音识别与通话接口','mic','https://api.example.com/v1/audio','tts-1'],img:['生图 API','图像生成、换脸与风格控制','img','https://api.example.com/v1/images','dall-e-3'],extra:['功能扩展','外卖、购物、音乐等第三方接口','puz','https://api.example.com/ext','']};
+function mdd(n){var c=cfg.sub[n],ms=c.models||[],m=ms.filter(function(x){return x.id==c.model})[0];return '<div class="sxi" data-a="sdd:'+n+'" style="cursor:pointer"><span>'+esc(m?m.name:(c.model||'选择模型'))+'</span>'+ic(P.down).replace('<svg','<svg style="width:calc(32*var(--u));height:calc(32*var(--u))"')+(sdd==n?'<div class="sxdd"><div data-a="sfetch:'+n+'"><span>'+(fzs==n?'正在拉取…':'↻ 从接口拉取模型')+'</span></div>'+ms.map(function(m,i){return '<div data-a="spick:'+n+':'+i+'"><span>'+esc(m.name)+'</span>'+(m.id==c.model?ic(P.chk):'')+'</div>'}).join('')+'<div data-a="saddm:'+n+'"><span>＋ 添加模型</span></div></div>':'')+'</div>'}
+function subReady(n){var c=cfg.sub[n];return !!((base(c.url)||base(cfg.url))&&(c.key||cfg.key))}
+function page(n){var s=stats(),h='';
+if(n=='root'){h=head('设置',1)+'<div class="sxb"><div class="sxc sxp"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4.500"/><path d="M3.500 24c0-5 4-8 8.500-8s8.500 3 8.500 8z"/></svg></div><div class="nm"><b>小水机</b><i>账号 · 10000001</i></div><button class="sc" data-a="toast:扫一扫暂未开放">'+ic(P.scan)+'</button></div>'
++'<div class="sxc sxg">'+[['user','账号与安全'],['shield','隐私与权限'],['dev','设备管理'],['cloud','云同步']].map(function(x){return srow(x[0],x[1],'toast:'+x[1]+'暂未开放')}).join('')+'</div>'
++'<div class="sxc sxg">'+[['bell','消息通知'],['spk','语音与通话'],['brush','界面与主题'],['Aa','字体与显示']].map(function(x){return srow(x[0],x[1],'toast:'+x[1]+'暂未开放')}).join('')+'</div>'
++'<div class="sxc sxg">'+srow('flask','功能实验室','toast:功能实验室暂未开放')+srow('layers','更多功能','nav:more')+'</div><div class="sxc sxg">'+srow('info','关于小水机','toast:小水机 v1.0')+'</div></div>'}
+else if(n=='more'){h=head('更多功能')+'<div class="sxb"><div class="sxc sxg">'+srow('code','API 管理','nav:api')+'</div></div>'}
+else if(n=='api'){var okc=cfg.ok===true||(cfg.ok===null&&0);
+h=head('API 管理')+'<div class="sxb"><div class="sxc sxa" style="overflow:visible"><div class="hd"><div class="bx">'+ic(P.code)+'</div><div class="tx"><b>API 连接配置</b><i>密钥 · 模型 · 连接地址（URL）</i></div><div class="pl'+(okc?' on':'')+'" data-a="test"><u></u>'+(busy?'连接中':okc?'已连接':cfg.ok===false?'连接失败':'未连接')+'</div></div>'
++'<div style="padding:12u 0 11u">'+frow('key','API 密钥',inp('key','sk-xxxxxxxxxxxxxxxx','password','<button data-a="eye">'+ic(P.eye)+'</button>')+'<div class="sxcp" data-a="copy">'+ic(P.copy)+'</div>')
++frow('cube','选取模型','<div class="sxi" data-a="dd" style="cursor:pointer"><span>'+esc(curName())+'</span>'+ic(P.down).replace('<svg','<svg style="width:calc(32*var(--u));height:calc(32*var(--u))"')+(dd?'<div class="sxdd"><div data-a="fetch" style="color:#222;border-bottom:1.5px solid #eee"><span>'+(fz?'正在拉取…':'↻ 从接口拉取模型')+'</span></div>'+cfg.models.map(function(m,i){return '<div data-a="pick:'+i+'"><span>'+esc(m.name)+'</span>'+(m.id==cfg.model?ic(P.chk):'')+'</div>'}).join('')+'<div data-a="addm" style="color:#666"><span>＋ 添加模型</span></div></div>':'')+'</div>')
++frow('link','连接地址（URL）',inp('url','https://api.example.com/v1','url','<button data-a="ext">'+ic(P.ext)+'</button>'))+'</div></div>'
++'<div class="sxc sxo"><h3>API 总览</h3><div class="gr">'+[['layers',s.en,'已启用接口'],['pulse',s.st,'服务状态'],['bars',s.av,'可用率'],['clock',s.ms,'平均响应']].map(function(x){return '<div class="tl">'+ic(P[x[0]])+'<b>'+x[1]+'</b><i>'+x[2]+'</i></div>'}).join('')+'</div></div>'
++'<div class="sxc" style="padding:8u 0">'+lrow('mic','语音 API','语音合成、语音识别与通话接口','nav:voice')+lrow('img','生图 API','图像生成、换脸与风格控制','nav:img')+lrow('srv','模型服务','接入与切换对话模型','nav:models')+lrow('puz','功能扩展','外卖、购物、音乐等第三方接口','nav:extra')+'</div>'
++'<div class="sxc">'+lrow('sld','高级设置','超时、并发、重试与日志','nav:adv',1)+lrow('doc','调用日志','查看接口请求与返回记录','nav:logs',1)+'</div></div>'}
+else if(SUBS[n]){var d=SUBS[n],c=cfg.sub[n];h=head(d[0])+'<div class="sxb"><div class="sxc sxg"><div class="sxf"><div class="lbl" style="flex:1">'+ic(P[d[2]])+'启用 '+d[0]+'</div>'+sw('sub.'+n+'.on',c.on)+'</div>'
++frow('link','接口地址',inp('sub.'+n+'.url',d[3]))+frow('key','API 密钥',inp('sub.'+n+'.key','留空则使用主密钥','password'))+frow('cube','选取模型',mdd(n))+'</div><div class="sxn">'+d[1]+'。接口地址留空时使用主连接地址。</div></div>'}
+else if(n=='models'){h=head('模型服务')+'<div class="sxb"><div class="sxc sxg">'+(cfg.models.length?cfg.models.map(function(m,i){return '<div class="sxr" data-a="pick2:'+i+'"><div class="i">'+(m.id==cfg.model?ic(P.chk):'')+'</div><div class="tt"><span>'+esc(m.name)+'<i style="font-style:normal;color:#aaa;font-size:calc(22*var(--u))"> '+(m.name!=m.id?esc(m.id):'')+'</i></span><button data-a="del:'+i+'" style="color:#999">'+ic(P.trash)+'</button></div></div>'}).join(''):'<div class="sxe">还没有模型</div>')+'</div>'
++'<button class="sxbt" data-a="addm">'+ic(P.plus)+'添加模型</button><button class="sxbt gy" data-a="fetch">'+ic(P.dl)+'从接口拉取模型列表</button><div class="sxn">点击模型即可设为当前对话模型。获取列表需要先填写密钥与连接地址。</div></div>'}
+else if(n=='adv'){var a=cfg.adv;h=head('高级设置')+'<div class="sxb"><div class="sxc sxg">'+frow('clock','超时（秒）',inp('adv.timeout','60','number'))+frow('layers','最大并发',inp('adv.conc','3','number'))+frow('pulse','失败重试',inp('adv.retry','1','number'))+'<div class="sxf"><div class="lbl" style="flex:1">'+ic(P.doc)+'记录调用日志</div>'+sw('adv.log',a.log)+'</div></div></div>'}
+else if(n=='logs'){h=head('调用日志')+'<div class="sxb"><div class="sxc">'+(cfg.logs.length?cfg.logs.map(function(x){var d=new Date(x.t);return '<div class="sxlg"><b>'+esc(x.m)+'</b> <i>'+esc(x.model)+' · '+x.ms+' ms · '+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</i><br>'+(x.ok?'成功':'<span class="er">失败：'+esc(x.msg||'')+'</span>')+'</div>'}).join(''):'<div class="sxe">暂无调用记录</div>')+'</div>'+(cfg.logs.length?'<button class="sxbt gy" data-a="clr">清空日志</button>':'')+'</div>'}
+return h}
+function draw(){var sc=el.querySelector('.sxb'),y=sc?sc.scrollTop:0;el.innerHTML='<div class="sx">'+page(stack[stack.length-1])+'</div>';var b=el.querySelector('.sxb');if(b)b.scrollTop=y}
+function render(e){el=e;stack=['root'];dd=0;draw()}
+function addModel(){var id=(prompt('模型 ID（如 gpt-4o）')||'').trim();if(!id)return;var nm=(prompt('显示名称',id)||id).trim();if(!cfg.models.some(function(m){return m.id==id}))cfg.models.push({id:id,name:nm});cfg.model=id;save();dd=0;draw();tw('已添加并选用：'+nm)}
+function act(a){var p=a.split(':'),c=p[0],v=p.slice(1).join(':');
+if(c=='back'){if(stack.length>1){stack.pop();dd=0;sdd='';draw()}else window.closeApp()}
+else if(c=='nav'){stack.push(v);dd=0;sdd='';el.innerHTML='<div class="sx">'+page(v)+'</div>'}
+else if(c=='toast')tw(v);
+else if(c=='eye'){var i=el.querySelector('input[data-k="key"]'),t=i.type=='password';i.type=t?'text':'password';el.querySelector('.sxi button').innerHTML=ic(t?P.eyeoff:P.eye)}
+else if(c=='copy'){if(!cfg.key)return tw('密钥为空');try{navigator.clipboard.writeText(cfg.key);tw('已复制密钥')}catch(e){tw('复制失败')}}
+else if(c=='ext'){if(base(cfg.url))window.open(base(cfg.url),'_blank');else tw('请先填写连接地址')}
+else if(c=='dd'){dd=!dd;draw();if(dd&&ready()&&!cfg.fetched)act('fetch')}
+else if(c=='pick'||c=='pick2'){cfg.model=cfg.models[+v].id;save();dd=0;draw()}
+else if(c=='addm')addModel();
+else if(c=='sdd'){sdd=sdd==v?'':v;draw();if(sdd&&subReady(v)&&!cfg.sub[v].fetched)act('sfetch:'+v)}
+else if(c=='spick'){var q=v.split(':'),u=cfg.sub[q[0]];u.model=u.models[+q[1]].id;save();sdd='';draw()}
+else if(c=='saddm'){var u=cfg.sub[v],id=(prompt('模型 ID')||'').trim();if(!id)return;var nm=(prompt('显示名称',id)||id).trim();u.models=u.models||[];if(!u.models.some(function(m){return m.id==id}))u.models.push({id:id,name:nm});u.model=id;save();sdd='';draw()}
+else if(c=='sfetch'){var u=cfg.sub[v];if(!subReady(v))return tw('请先填写密钥和接口地址（或主连接配置）');if(fzs)return;fzs=v;draw();req('/models',null,'GET',v).then(function(j){var l=(j.data||j.models||[]).map(function(x){return x.id||x.name}).filter(Boolean);if(!l.length)throw new Error('接口没有返回模型');u.models=l.map(function(id){return{id:id,name:id}});if(!l.some(function(id){return id==u.model}))u.model=l[0];u.fetched=1;save();tw('已拉取 '+l.length+' 个模型')},function(e){tw(e.message)}).then(function(){fzs='';draw()})}
+else if(c=='del'){if(confirm('删除该模型？')){var r=cfg.models.splice(+v,1)[0];if(r&&r.id==cfg.model)cfg.model=cfg.models[0]?cfg.models[0].id:'';save();draw()}}
+else if(c=='sw'){setPath(v,getPath(v)?0:1);draw()}
+else if(c=='clr'){cfg.logs=[];save();draw()}
+else if(c=='test'){if(!ready())return tw('请先填写密钥和连接地址');if(busy)return;tw('正在测试连接…');req('/models',null,'GET').then(function(){tw('连接成功')},function(e){tw(e.message)}).then(function(){if(stack[stack.length-1]=='api')draw()})}
+else if(c=='fetch'){if(!ready())return tw('请先填写密钥和连接地址');if(fz)return;fz=1;draw();req('/models',null,'GET').then(function(j){var l=(j.data||j.models||[]).map(function(x){return x.id||x.name}).filter(Boolean);if(!l.length)throw new Error('接口没有返回模型');cfg.models=l.map(function(id){return{id:id,name:id}});if(!l.some(function(id){return id==cfg.model}))cfg.model=l[0];cfg.fetched=1;save();tw('已拉取 '+l.length+' 个模型')},function(e){tw(e.message)}).then(function(){fz=0;draw()})}}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#ac .sx [data-a]');if(!t)return;if(e.target.closest('.sxdd')&&!e.target.closest('[data-a]'))return;act(t.dataset.a)});
+document.addEventListener('input',function(e){var i=e.target;if(i.dataset&&i.dataset.k&&i.closest('#ac .sx')){var v=i.value;if(i.type=='number')v=Math.max(0,+v||0);setPath(i.dataset.k,v);if(i.dataset.k=='key'||i.dataset.k=='url'){cfg.ok=null;cfg.fetched=0;save()}var mm=/^sub\.(\w+)\.(url|key)$/.exec(i.dataset.k);if(mm){cfg.sub[mm[1]].fetched=0;save()}}});
+window.APPS['设置']={title:'设置',full:1,render:render};
 })();
 </script>
 <script>
