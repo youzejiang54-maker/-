@@ -115,7 +115,12 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
 .wlp{display:flex;justify-content:space-between;align-items:center;font-family:"Times New Roman","Songti SC",serif;font-size:calc(30*var(--u));color:#777;line-height:calc(36*var(--u))}.wlp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wlp u{width:calc(16*var(--u));height:calc(16*var(--u));border-radius:50%;background:#8a8a8a;flex:none;margin-left:calc(20*var(--u))}
 .wlb{position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + calc(110*var(--u)));background:rgba(252,252,252,.97);border-top:calc(2*var(--u)) solid #efefef;display:flex;padding-top:calc(12*var(--u));z-index:4}
 .wlb button{flex:1;display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));color:#666;font-size:calc(22*var(--u));line-height:calc(30*var(--u))}.wlb button.on{color:#111}.wlb svg{width:calc(48*var(--u));height:calc(48*var(--u))}
-</style><style>#app.full{background:#fafafa}html:has(#app.full.on),html:has(#app.full.on) body{background:#fafafa}</style></head><body>
+</style><style>#app.full{background:#fafafa}html:has(#app.full.on),html:has(#app.full.on) body{background:#fafafa}</style><style>
+.wlh{align-items:center}.wlh .wlk{width:calc(80*var(--u));height:calc(80*var(--u));border-radius:50%;background:#fff;box-shadow:0 calc(4*var(--u)) calc(22*var(--u)) rgba(0,0,0,.1);margin-right:auto;margin-left:calc(32*var(--u));display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.wlb{height:calc(min(env(safe-area-inset-bottom,0px),14px) + calc(112*var(--u)))!important}
+.wx .wxh{height:30px!important;padding-bottom:8px!important}
+.wls{padding-bottom:calc(min(env(safe-area-inset-bottom,0px),14px) + calc(230*var(--u)))!important}
+</style></head><body>
 <div id="st">
 <!-- status bar -->
 <div class="a dots" style="left:0;top:0;width:1188px;height:166px"></div>
@@ -275,7 +280,7 @@ l.sort(function(a,b){return (live[b.id]||0)-(live[a.id]||0)});$('wl').innerHTML=
 function home(el){cur=null;var T={msg:'Messages',con:'Contacts',dis:'Discover',me:'Me'}[tab],body;
 if(tab=='dis'||tab=='me')body='<div style="text-align:center;color:#aaa;margin-top:300px;font-size:30px">'+(tab=='me'?'':'Coming soon')+'</div>';
 else body=(tab=='msg'?'<div class="wlg">'+[['all','All'],['chr','Characters'],['con','Contacts']].map(function(x){return '<button data-a="s:'+x[0]+'" class="'+(seg==x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>':'')+'<div id="wl" class="wll"></div>';
-el.innerHTML='<div class="wx" style="background:#fafafa"><div class="wls"><div class="wlh">'+(tab=='dis'||tab=='me'?'':'<button data-a="srch">'+TI.srch+'</button><button data-a="new">'+TI.plus+'</button>')+'</div><h1 class="wlt">'+T+'</h1>'+(srch&&tab!='dis'&&tab!='me'?'<div class="wlq"><input id="wq" placeholder="Search" value="'+esc(q)+'"></div>':'')+body+'</div><div class="wlb">'+[['msg','Messages'],['con','Contacts'],['dis','Discover'],['me','Me']].map(function(x){return '<button data-a="t:'+x[0]+'"'+(tab==x[0]?' class="on"':'')+'>'+TI[x[0]](tab==x[0])+'<span>'+x[1]+'</span></button>'}).join('')+'</div><div class="wxh" data-a="exit"><i></i></div></div>';
+el.innerHTML='<div class="wx" style="background:#fafafa"><div class="wls"><div class="wlh"><button class="wlk" data-a="exit">'+I.bk.replace('<svg','<svg style="width:calc(22*var(--u));height:calc(34*var(--u))"')+'</button>'+(tab=='dis'||tab=='me'?'':'<button data-a="srch">'+TI.srch+'</button><button data-a="new">'+TI.plus+'</button>')+'</div><h1 class="wlt">'+T+'</h1>'+(srch&&tab!='dis'&&tab!='me'?'<div class="wlq"><input id="wq" placeholder="Search" value="'+esc(q)+'"></div>':'')+body+'</div><div class="wlb">'+[['msg','Messages'],['con','Contacts'],['dis','Discover'],['me','Me']].map(function(x){return '<button data-a="t:'+x[0]+'"'+(tab==x[0]?' class="on"':'')+'>'+TI[x[0]](tab==x[0])+'<span>'+x[1]+'</span></button>'}).join('')+'</div><div class="wxh" data-a="exit"><i></i></div></div>';
 if($('wl'))lists();var w=$('wq');if(w){w.oninput=function(){q=this.value.trim().toLowerCase();lists()};if(!w._f){w._f=1;w.focus()}}}
 function bubbles(){var a=S[cur]||[],h='',c=by(cur),i=0;while(i<a.length){var m=a[i],j=i,bs='';while(j<a.length&&a[j][0]==m[0]&&a[j][2]-a[i][2]<60000){bs+='<div class="wxbr"><div class="wxbl">'+esc(a[j][1])+'</div><span class="wxd" data-x="'+j+'">\u00b7\u00b7\u00b7</span></div>';j++}
 var me=m[0],meta=me?'<div class="wxmeta">SENT \u00b7 '+fmt(m[2])+'<b>@Me</b></div>':'<div class="wxmeta"><b>'+esc(c.h)+'</b>RECEIVED \u00b7 '+fmt(m[2])+'</div>';
@@ -351,12 +356,5 @@ chk();setInterval(chk,30000);window.addEventListener('focus',chk);window.addEven
 document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
 })();
 </script>
-<script>
-(function(){var ap=document.getElementById('app'),pr=document.createElement('div');
-pr.style.cssText='position:fixed;left:0;top:0;width:1px;height:100vh;visibility:hidden;pointer-events:none';document.body.appendChild(pr);
-function sz(){var h=Math.max(innerHeight,document.documentElement.clientHeight,pr.offsetHeight,(window.visualViewport&&visualViewport.height)||0);
-if(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))h=Math.max(h,screen.height);
-ap.style.bottom='auto';ap.style.height=h+'px'}
-sz();['resize','orientationchange','pageshow'].forEach(function(e){addEventListener(e,function(){setTimeout(sz,60)})});setTimeout(sz,300)})();
-</script>
+
 </body></html>
