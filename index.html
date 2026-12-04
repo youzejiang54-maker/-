@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>主屏幕</title>
+<style>
+html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#f6f6f6;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,"SF Pro Display","PingFang SC","Helvetica Neue",sans-serif}
+#st{position:absolute;left:0;top:0;width:1188px;transform-origin:0 0}
+.dots{background:transparent}
+.a{position:absolute}
+.t{position:absolute;white-space:nowrap}
+.c{transform:translate(-50%,-50%)}
+.lb{position:absolute;white-space:nowrap;font-size:35px;font-weight:700;color:#111;transform:translate(-50%,-50%)}
+.ic{position:absolute;width:186px;height:186px;border-radius:24%;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.ic svg{width:100%;height:100%;display:block}
+.d{position:absolute;font-size:33px;font-weight:700;color:#111;transform:translate(-50%,-50%)}
+.g{color:#9a9a9a}
+.card{position:absolute;overflow:hidden}
+.ic,.hit{cursor:pointer;transition:transform .12s}
+.ic.press{transform:scale(.9)}
+#app{position:fixed;inset:0;z-index:50;background:#f6f6f6;display:flex;flex-direction:column;transform:translateY(100%) scale(.92);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s;border-radius:36px;overflow:hidden}
+#app.on{transform:none;opacity:1;pointer-events:auto;border-radius:0}
+#ah{display:flex;align-items:center;height:52px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0;background:#fff;border-bottom:1px solid #e4e4e4;flex:none;box-sizing:content-box}
+#ab{font-size:17px;color:#0a7aff;padding:8px 10px;cursor:pointer}
+#at{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:700;pointer-events:none;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+#ac{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#8a8a8a;font-size:16px;gap:10px}
+#ahome{flex:none;height:calc(env(safe-area-inset-bottom,0px) + 26px);display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px)/2 + 8px);cursor:pointer}
+#ahome i{width:134px;height:5px;border-radius:3px;background:#111}
+</style></head><body>
+<div id="st">
+<!-- status bar -->
+<div class="a dots" style="left:0;top:0;width:1188px;height:166px"></div>
+<div class="t" style="left:122px;top:84px;transform:translateY(-50%);font-size:50px;font-weight:700;color:#111">22:54</div>
+<svg class="a" style="left:278px;top:58px" width="44" height="44" viewBox="0 0 44 44"><path d="M42 3L3 20l16 4 4 17z" fill="#111"/></svg>
+<svg class="a" style="left:840px;top:58px" width="68" height="46" viewBox="0 0 68 46"><rect x="0" y="30" width="11" height="14" rx="3" fill="#111"/><rect x="17" y="21" width="11" height="23" rx="3" fill="#111"/><rect x="34" y="11" width="11" height="33" rx="3" fill="#111"/><rect x="51" y="0" width="11" height="44" rx="3" fill="#bdbdbd"/></svg>
+<svg class="a" style="left:922px;top:56px" width="58" height="46" viewBox="0 0 58 46"><g fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"><path d="M4 16a36 36 0 0 1 50 0"/><path d="M13 26a23 23 0 0 1 32 0"/></g><path d="M29 44l-9-10a13 13 0 0 1 18 0z" fill="#111"/></svg>
+<svg class="a" style="left:996px;top:58px" width="92" height="46" viewBox="0 0 92 46"><rect x="2" y="2" width="80" height="42" rx="13" fill="none" stroke="#c4c4c4" stroke-width="3"/><rect x="6" y="6" width="38" height="34" rx="9" fill="#111"/><rect x="85" y="16" width="5" height="14" rx="2.5" fill="#c4c4c4"/></svg>
+
+<!-- calendar widget -->
+<div class="card" style="left:82px;top:233px;width:1024px;height:480px;border-radius:84px;background:#fff">
+ <div class="t" style="left:52px;top:97px;font-size:118px;font-weight:600;line-height:1;letter-spacing:-4px;color:#111;transform:translateY(0)">17</div>
+ <div class="t g" style="left:183px;top:58px;font-size:38px;line-height:36px;font-weight:600;text-align:center">初<br>五</div>
+ <div class="a" style="left:232px;top:60px;width:2px;height:70px;background:#e2e2e2"></div>
+ <div class="t" style="left:249px;top:58px;font-size:38px;line-height:36px;font-weight:700;color:#e5342f;text-align:center">周<br><span style="display:inline-block;width:32px;height:5px;background:#e5342f;vertical-align:middle;border-radius:2px"></span></div>
+ <div class="t" style="left:52px;top:297px;font-size:50px;color:#8e8e8e;transform:translateY(-50%)">今天无日程</div>
+ <div class="t" style="left:549px;top:74px;font-size:37px;font-weight:700;color:#e5342f;transform:translateY(-50%)">八月</div>
+ <div id="cal"></div>
+</div>
+<div class="lb" style="left:594px;top:748px">日历</div>
+
+<!-- row apps -->
+<div class="ic" style="left:92px;top:824px"><svg viewBox="0 0 100 100"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b9b9"/><stop offset="1" stop-color="#7c7c7c"/></linearGradient><radialGradient id="lens" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#8fb8ff"/><stop offset=".25" stop-color="#3a3f78"/><stop offset=".7" stop-color="#14141c"/><stop offset="1" stop-color="#0b0b0f"/></radialGradient></defs><rect width="100" height="100" fill="url(#cg)"/><circle cx="50" cy="50" r="41" fill="#232328"/><circle cx="50" cy="50" r="35" fill="url(#lens)"/><ellipse cx="40" cy="42" rx="9" ry="6" fill="#fff" opacity=".75" transform="rotate(-30 40 42)"/><ellipse cx="62" cy="64" rx="9" ry="4" fill="#7f6bff" opacity=".6" transform="rotate(-35 62 64)"/></svg></div>
+<div class="lb" style="left:185px;top:1043px">相机</div>
+<div class="ic" style="left:366px;top:824px"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#f6f6f4"/><rect width="100" height="23" fill="#ffd426"/><path d="M0 23h100" stroke="#e8c020" stroke-width="2"/><path d="M5 27h90" stroke="#ddd" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/><path d="M18 52h64M18 70h64" stroke="#c9c9c9" stroke-width="2.5"/></svg></div>
+<div class="lb" style="left:457px;top:1043px">备忘录</div>
+<div class="ic" style="left:92px;top:1117px"><svg id="ph" viewBox="0 0 100 100"><rect width="100" height="100" fill="#f7f7f7"/></svg></div>
+<div class="lb" style="left:185px;top:1337px">照片</div>
+<div class="ic" style="left:366px;top:1117px"><svg viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9a9e"/><stop offset="1" stop-color="#5c5c60"/></linearGradient></defs><rect width="100" height="100" fill="url(#sg)"/><circle cx="50" cy="50" r="38" fill="none" stroke="#e8e8ea" stroke-width="12" stroke-dasharray="6.6 3.6"/><circle cx="50" cy="50" r="31" fill="none" stroke="#e8e8ea" stroke-width="6"/><circle cx="50" cy="50" r="21" fill="#7a7a7e"/><circle cx="50" cy="50" r="5" fill="#e8e8ea"/><g stroke="#e8e8ea" stroke-width="5.5" stroke-linecap="round"><path d="M50 50V31"/><path d="M50 50L66.5 59.5"/><path d="M50 50L33.5 59.5"/></g></svg></div>
+<div class="lb" style="left:457px;top:1337px">设置</div>
+
+<!-- days matter -->
+<div class="card" style="left:626px;top:822px;width:481px;height:480px;border-radius:72px;background:#f8f8f8;box-shadow:0 6px 0 #e4e4e4">
+ <div class="a" style="inset:0;background-image:linear-gradient(#ececec 1px,transparent 1px),linear-gradient(90deg,#ececec 1px,transparent 1px);background-size:24px 24px;opacity:.7"></div>
+ <div class="a" style="left:0;top:0;width:481px;height:118px;background:linear-gradient(#0f8bd0,#0a73b5);border-bottom:4px solid #0b5f96"></div>
+ <div class="t c" style="left:240px;top:60px;color:#fff;font-size:52px;font-weight:700">生日还有</div>
+ <div class="t c" style="left:240px;top:253px;font-size:218px;font-weight:900;color:#000;letter-spacing:-6px;line-height:1">10</div>
+ <div class="t c" style="left:240px;top:406px;font-size:37px;color:#8a8a8a">2026-12-14 星期一</div>
+</div>
+<div class="lb" style="left:866px;top:1337px">Days Matter</div>
+
+<!-- battery widget -->
+<div class="card" style="left:82px;top:1412px;width:479px;height:480px;border-radius:72px;background:#c3c3c3">
+ <svg class="a" style="left:30px;top:30px" width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="#cacaca" stroke="#d3d3d3" stroke-width="2"/><circle cx="100" cy="100" r="80" fill="none" stroke="#d6d6d6" stroke-width="16"/><circle cx="100" cy="100" r="80" fill="none" stroke="#2fd158" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="51 100" transform="rotate(-90 100 100)"/><rect x="82" y="68" width="36" height="64" rx="8" fill="none" stroke="#fff" stroke-width="5"/><rect x="95" y="73" width="10" height="3.5" rx="2" fill="#fff"/></svg>
+ <div class="t" style="left:34px;top:332px;font-size:140px;font-weight:700;color:#f4f4f4;line-height:1;letter-spacing:-3px">51%</div>
+</div>
+<div class="lb" style="left:321px;top:1927px">电池</div>
+
+<!-- right apps -->
+<div class="ic" style="left:637px;top:1412px"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff4906"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"><circle cx="37" cy="28" r="11"/><circle cx="65" cy="28" r="11"/><rect x="38" y="50" width="48" height="32" rx="11"/><path d="M13 55l18 7-18 8z" stroke-width="7"/></g></svg></div>
+<div class="lb" style="left:730px;top:1633px">快手</div>
+<div class="ic" style="left:909px;top:1412px"><svg viewBox="0 0 100 100"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ddc6a"/><stop offset="1" stop-color="#07c160"/></linearGradient></defs><rect width="100" height="100" fill="url(#wg)"/><ellipse cx="41" cy="42" rx="28" ry="23" fill="#fff"/><path d="M24 58l-4 12 15-8z" fill="#fff"/><ellipse cx="66" cy="62" rx="21" ry="17" fill="#fff" stroke="#16c560" stroke-width="3"/><path d="M78 74l6 9-14-5z" fill="#fff"/><g fill="#16c560"><circle cx="32" cy="38" r="3.6"/><circle cx="50" cy="38" r="3.6"/><circle cx="59" cy="60" r="3"/><circle cx="73" cy="60" r="3"/></g></svg></div>
+<div class="lb" style="left:1002px;top:1633px">微信</div>
+<div class="ic" style="left:637px;top:1707px"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#0d0d12"/><g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><g stroke="#25f4ee" transform="translate(-3.5 2.5)"><path d="M52 20v44a14 14 0 1 1-14-14"/><path d="M52 20c3 12 11 17 22 18"/></g><g stroke="#fe2c55" transform="translate(3.5 -2.5)"><path d="M52 20v44a14 14 0 1 1-14-14"/><path d="M52 20c3 12 11 17 22 18"/></g><g stroke="#fff"><path d="M52 20v44a14 14 0 1 1-14-14"/><path d="M52 20c3 12 11 17 22 18"/></g></g></svg></div>
+<div class="lb" style="left:730px;top:1927px">抖音</div>
+<div class="ic" style="left:909px;top:1707px"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff2442"/><text x="50" y="62" fill="#fff" font-size="30" font-weight="900" text-anchor="middle" textLength="80" lengthAdjust="spacingAndGlyphs" font-family="PingFang SC,sans-serif">小红书</text></svg></div>
+<div class="lb" style="left:1002px;top:1927px">小红书</div>
+
+<!-- bottom (anchored to bottom) -->
+<div id="bt" class="a" style="left:0;bottom:0;width:1188px;height:366px">
+ <div class="a dots" style="left:0;top:0;width:1188px;height:366px"></div>
+ <div class="a" style="left:40px;top:38px;width:1108px;height:288px;border-radius:110px;background:rgba(205,205,208,.72);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)"></div>
+ <div class="ic" style="left:230px;top:88px;box-shadow:none"><svg viewBox="0 0 100 100"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67f567"/><stop offset="1" stop-color="#1ec43c"/></linearGradient></defs><rect width="100" height="100" fill="url(#mg)"/><path d="M50 22c-21 0-37 13-37 29 0 9 5 17 13 22-1 5-4 9-8 12 8 0 14-3 18-6 4 1 9 2 14 2 21 0 37-13 37-30S71 22 50 22z" fill="#fff" opacity=".97"/></svg></div>
+ <div class="ic" style="left:502px;top:88px;box-shadow:none"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#mg)"/><path d="M31 20c-6 1-10 5-9 12 3 25 21 43 46 47 6 1 10-3 10-8v-8c0-3-2-5-4-6l-12-4c-3-1-5 0-7 2l-4 4c-8-4-13-9-17-17l4-4c2-2 3-4 2-7l-4-12c-1-3-3-4-5-4z" fill="#fff" opacity=".97"/></svg></div>
+ <div class="ic" style="left:776px;top:88px;background:#f4f4f4;box-shadow:none"><svg viewBox="0 0 100 100"><defs><radialGradient id="sf" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#0a64e0"/></radialGradient></defs><rect width="100" height="100" fill="#f6f6f6"/><circle cx="50" cy="50" r="38" fill="url(#sf)" stroke="#dcdcdc" stroke-width="2"/><circle cx="50" cy="50" r="35" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray=".6 3.2"/><g transform="rotate(45 50 50)"><path d="M50 20l9 30H41z" fill="#f2403a"/><path d="M50 80l-9-30h18z" fill="#fff"/></g></svg></div>
+</div>
+<div id="sp" class="a" style="left:510px;width:170px;height:78px;border-radius:39px;background:rgba(200,200,204,.7);bottom:406px">
+ <div class="t c" style="left:85px;top:39px;font-size:34px;font-weight:700;color:#6b6b6e">
+  <svg width="30" height="30" viewBox="0 0 30 30" style="vertical-align:-5px;margin-right:8px"><circle cx="12" cy="12" r="8" fill="none" stroke="#6b6b6e" stroke-width="4"/><path d="M18 18l8 8" stroke="#6b6b6e" stroke-width="4.5" stroke-linecap="round"/></svg>搜索</div>
+</div>
+</div>
+
+<div id="app"><div id="ah"><div id="ab">‹ 主屏幕</div></div><div id="at"></div><div id="ac"></div><div id="ahome"><i></i></div></div>
+<script>
+(function(){
+ // calendar
+ var cx=[648,712,777,842,906,971,1035],ry=[405,450,498,545,593,641],h='';
+ var hd='日一二三四五六';
+ for(var i=0;i<7;i++){h+='<div class="d'+(i%6==0?' g':'')+'" style="left:'+(cx[i]-82)+'px;top:'+(355-233)+'px;font-size:29px">'+hd[i]+'</div>'}
+ var day=1,col=6,row=0;
+ while(day<=31){
+  var x=cx[col]-82,y=ry[row]-233,cls='d'+((col==0||col==6)?' g':''),st='';
+  if(day==17){h+='<div class="a" style="left:'+(x-26)+'px;top:'+(y-26)+'px;width:52px;height:52px;border-radius:50%;background:#e5342f"></div>';cls='d';st=';color:#fff'}
+  if(day==13)h+='<div class="a" style="left:'+(x-18)+'px;top:'+(y+19)+'px;width:36px;height:3px;background:#e5342f"></div>';
+  h+='<div class="'+cls+'" style="left:'+x+'px;top:'+y+'px;font-size:31px'+st+'">'+day+'</div>';
+  day++;col++;if(col>6){col=0;row++}
+ }
+ document.getElementById('cal').innerHTML=h;
+ // photos flower
+ var cs=['#ff9f0a','#ffd60a','#5fd23c','#30c9b0','#2f8bff','#8b5cf6','#ff4fa0','#ff453a'],p='<rect width="100" height="100" fill="#f7f7f7"/>';
+ for(var k=0;k<8;k++)p+='<ellipse cx="50" cy="32" rx="12.5" ry="19" fill="'+cs[k]+'" opacity=".85" style="mix-blend-mode:multiply" transform="rotate('+(k*45)+' 50 50)"/>';
+ document.getElementById('ph').innerHTML=p;
+ // scale to fill screen width, extend height
+ var st=document.getElementById('st');
+ function fit(){var s=Math.min(innerWidth/1188,innerHeight/2576);st.style.transform='translateX('+((innerWidth-1188*s)/2)+'px) scale('+s+')';st.style.height=(innerHeight/s)+'px';}
+ // ===== 应用注册表：在这里开发每个软件 =====
+ // APPS['名字']={title:'标题', render:function(el){ el.innerHTML='...'; }}
+ var APPS=window.APPS=window.APPS||{};
+ var $=function(i){return document.getElementById(i)},ap=$('app');
+ function openApp(n){var a=APPS[n]||{},c=$('ac');$('at').textContent=a.title||n;c.innerHTML='<div style="font-size:46px">🛠️</div><div>'+n+' 开发中</div>';if(a.render)a.render(c);ap.classList.add('on')}
+ function closeApp(){ap.classList.remove('on')}
+ window.openApp=openApp;window.closeApp=closeApp;
+ var dock=['信息','电话','Safari'],di=0;
+ document.querySelectorAll('.ic').forEach(function(el){
+  var n=el.nextElementSibling&&el.nextElementSibling.classList.contains('lb')?el.nextElementSibling.textContent:dock[di++];
+  el.addEventListener('touchstart',function(){el.classList.add('press')},{passive:true});
+  ['touchend','touchcancel','mouseup','mouseleave'].forEach(function(e){el.addEventListener(e,function(){el.classList.remove('press')})});
+  el.addEventListener('click',function(){openApp(n)});
+ });
+ $('ab').onclick=closeApp;$('ahome').onclick=closeApp;
+ fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);
+ ['gesturestart','gesturechange','dblclick','contextmenu','touchmove'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
+})();
+</script>
+</body></html>
