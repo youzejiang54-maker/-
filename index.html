@@ -620,8 +620,19 @@ h+='<div class="wxg'+(me?' me':'')+'"><div class="wxa">'+av(me?'me':cur)+'</div>
 var b=$('wm');b.innerHTML=h;b.scrollTop=b.scrollHeight}
 function chat(id){cur=id;delete UN[id];S._un=UN;save();var c=by(id),el=$('ac');el.innerHTML='<div class="wx" style="background:#f9f9f9"><div class="wxt"><button class="wxc" data-a="back">'+I.bk.replace('<svg','<svg style="width:calc(24*var(--u));height:calc(40*var(--u))"')+'</button><div class="wxpill">'+av(id)+c.n+I.chv+'</div><button class="wxc" data-a="more">'+I.mo+'</button></div><div class="wxmsg" id="wm"></div><div class="wxbot"><div class="wxbar"><button class="wxc" data-a="plus">'+I.plus+'</button><div class="in"><input id="wi" placeholder="Type a message..."></div><button class="sd" data-a="send">'+I.up+'</button></div></div><div class="wxh" data-a="exit"><i></i></div></div>';bubbles();$('wi').onkeydown=function(e){if(e.key=='Enter'){e.preventDefault();send()}}}
 function add(id,me,t){(S[id]=S[id]||[]).push([me,t,Date.now()]);live[id]=Date.now();save()}
-function splitMsg(r){var a=String(r||'').replace(/\r/g,'').split(/\n+|\|\|\||<br\s*\/?>/i).map(function(x){return x.trim()}).filter(Boolean);if(!a.length)a=[String(r||'').trim()];if(a.length>12)a=a.slice(0,11).concat(a.slice(11).join(' '));return a}
-function addSeq(id,r){var seg=splitMsg(r),k=0;(function nx(){var x=seg[k++];add(id,0,x);if(cur==id)bubbles();else{UN[id]=1;S._un=UN;save()}if(k<seg.length)setTimeout(nx,Math.min(2200,550+x.length*70))})()}window.WXS={addSeq:addSeq,splitMsg:splitMsg,C:C,S:S,save:save,by:by,send:send,cur:function(){return cur},redraw:function(){bubbles()},get:function(i){return S[i]||[]},add:add};
+function splitMsg(r){
+ // CHAR 一次回复只生成一条连续消息，禁止把同一段回复拆成多条连续气泡刷屏。
+ var x=String(r||'').replace(/\r/g,'').replace(/<br\s*\/?>/ig,' ').replace(/\|\|\|/g,' ').replace(/\n+/g,' ').replace(/[ \t]+/g,' ').trim();
+ return x?[x]:[]
+}
+function addSeq(id,r){var seg=splitMsg(r),x=seg[0];if(!x)return;
+ // 防止模型把刚刚说过的内容再次发送；完全重复或高度相似时直接拦截。
+ var hist=(S[id]||[]).filter(function(m){return m&&!m[0]&&m[1]&&!/^\[(图片|语音|视频|通话中|已收款|红包已领取|已退回)/.test(String(m[1]))}).slice(-6).map(function(m){return String(m[1]).replace(/\s/g,'').toLowerCase()});
+ var norm=x.replace(/\s/g,'').toLowerCase();
+ function sim(a,b){if(!a||!b)return 0;if(a===b)return 1;var aa=a.split(''),bb=b.split(''),sa={},sb={};aa.forEach(function(z){sa[z]=(sa[z]||0)+1});bb.forEach(function(z){sb[z]=(sb[z]||0)+1});var hit=0,total=0;Object.keys(sa).forEach(function(z){hit+=Math.min(sa[z],sb[z])});total=aa.length+bb.length-hit;return total?hit/total:0}
+ if(hist.some(function(h){return sim(norm,h)>.78|| (Math.min(norm.length,h.length)>=12&&(norm.indexOf(h)>-1||h.indexOf(norm)>-1))}))return;
+ add(id,0,x);if(cur==id)bubbles();else{UN[id]=1;S._un=UN;save()}
+}window.WXS={addSeq:addSeq,splitMsg:splitMsg,C:C,S:S,save:save,by:by,send:send,cur:function(){return cur},redraw:function(){bubbles()},get:function(i){return S[i]||[]},add:add};
 function send(txt){var i=$('wi'),t=txt||(i&&i.value.trim());if(!t)return;var id=cur;if(!window.APIX||!APIX.ready()){APIX&&APIX.toast('请先在 设置 › 更多功能 › API 管理 中配置密钥和地址');return}add(id,1,t);if(i)i.value='';bubbles();var c=by(id),h=(S[id]||[]).slice(-20).map(function(m){return{role:m[0]?'user':'assistant',content:m[1]}});h.unshift({role:'system',content:(window.BUILTIN_PROMPTS?BUILTIN_PROMPTS.chat('你是「'+c.n+'」，正在和用户聊天。请以该角色身份自然、简短地回复。'+(window.CHX?CHX.prompt(id):'')+(window.WXR?WXR.rule():'')+(window.MEMX?MEMX.brief():'')):'你是「'+c.n+'」，正在和用户聊天。请以该角色身份自然、简短地回复。'+(window.CHX?CHX.prompt(id):'')+(window.WXR?WXR.rule():'')+(window.MEMX?MEMX.brief():''))});APIX.chat(window.WBX?WBX.apply(h,'online',id):h).then(function(r){addSeq(id,r)},function(e){APIX.toast('对话失败：'+e.message)})}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#ac .wx [data-o],#ac .wx [data-a],#ac .wx [data-x]');if(!t)return;
 if(t.dataset.o)return chat(t.dataset.o);
@@ -2373,7 +2384,7 @@ function promptFor(id){var c=chById(id),u=cur(),a=[],now=new Date(),pad=function
  if(c&&S.cp.char==c.id)a.push('【关系】你与 USER 是情侣，已在一起 '+days()+' 天（'+S.cp.start+' 起）。');
  // 防止 CHAR 复读：把最近几条 CHAR 已说过的话明确提供给模型作为避重复依据
  var hist=(window.WXS&&WXS.S&&WXS.S[id])||[],recent=hist.filter(function(m){return m&&!m[0]&&m[1]&&!/^\[(图片|语音|视频|通话中|已收款|红包已领取|已退回)/.test(String(m[1]))}).slice(-8).map(function(m){return String(m[1]).replace(/^\[通话中\]\s*/,'').trim()}).filter(Boolean);
- a.push('【严格防重复回复规则】','每次回复都必须结合 USER 最新一条消息，提供新的、直接相关的回应。严禁复述、改写或换词重复你刚刚说过的话；严禁连续使用相同的开场白、口头禅、安慰语或相同句式。不要把已经回答过的问题再回答一遍，也不要无故重复问候、确认或总结。若 USER 只是延续话题，就自然接着聊并推进内容；若没有新内容可补充，可以简短回应，不要为了凑字数重复旧话。保持角色语气，但每次表达要有变化。以下是你最近已经说过的话，只用于避开重复，绝不可照抄：'+(recent.length?'\n'+recent.map(function(x,i){return (i+1)+'. '+x.slice(0,220)}).join('\n'):'（暂无历史回复）'));
+ a.push('【最高优先级：禁止复读与刷屏】','你每次只能发送一条完整、自然的回复，默认 1—3 句话，控制在 20—60 个汉字；不要拆成多段，不要连续发送多条消息，不要用多条气泡表达同一件事。','只回应 USER 最新一条消息中尚未得到回应的重点。一个事实、时间、提醒、问题或观点只说一次；说过就视为已完成，禁止换词复述、补充式重复、反问式重复或再次总结。尤其禁止连续重复时间、日期、刚发生的事情、同一个提醒或同一个问题。','如果上一条回复已经回答了某个问题，本轮不要再次回答；如果 USER 没有提出新问题，不要主动重复旧话题。可以自然接一句新内容，也可以简短回应。宁可少说，也不许重复凑字数。','以下是最近的 CHAR 发言，只用于检查重复；不得复述其中的信息，除非 USER 明确再次询问：'+(recent.length?'\n'+recent.map(function(x,i){return (i+1)+'. '+x.slice(0,220)}).join('\n'):'（暂无历史回复）'));
  return a.length?'\n\n'+a.join('\n'):''}
 function openCreate(fromCp){ctab='info';newDraft();if(fromCp){stack.push(V);V={n:'create',from:'cp'};draw()}else{stack=[];V={n:'create',from:'wx'};window.openApp('创建角色')}}
 window.CHX={create:function(){openCreate(0)},prompt:promptFor,
