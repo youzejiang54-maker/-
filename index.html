@@ -2474,7 +2474,7 @@ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1
 plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
 
 /* ===================== 网络层 ===================== */
-var NET={mode:'local',ready:false,ws:null,bc:null,subs:{},joined:{},q:{},refs:{},ref:1,hb:null,rc:null,err:''};
+var NET={mode:'local',ready:false,ws:null,bc:null,subs:{},joined:{},q:{},refs:{},ref:1,hb:null,rc:null,err:''};LJ.NET=NET;
 function netStat(){return NET.mode=='local'?(NET.ready?'本机模式':(NET.err||'未连接')):(NET.ready?'云端已连接':(NET.err||'连接中…'))}
 function wsend(o){if(NET.ws&&NET.ws.readyState==1)NET.ws.send(JSON.stringify(o))}
 function cjoin(t){var r=String(NET.ref++);NET.refs[r]=t;wsend({topic:'realtime:'+t,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[]},access_token:String(cfg.key||'').trim()},ref:r,join_ref:r})}
@@ -2756,6 +2756,7 @@ function onClick(e){var t=e.target.closest('[data-a]');if(!t||!box||!box.contain
   case 'copycode':closeSheet();try{navigator.clipboard.writeText(R.code);toast('已复制邀请码 '+R.code)}catch(x){toast('邀请码 '+R.code)}break;
   case 'leave':closeSheet();leaveRoom();break}}
 function netRestart(){NET.start();if(R){NET.join(rt(),onRoom)}lobbyOn()}
+LJ.ensure=function(){if(!NET.ready&&!NET.ws&&!NET.bc){NET.start();lobbyOn()}};
 function render(el){root=el;el.onclick=onClick;draw();if(!NET.ready&&!NET.ws&&!NET.bc){NET.start();lobbyOn();var last=LS.get('lj_last','');if(last&&!R)setTimeout(function(){if(!R)joinRoom({code:last})},300)}}
 window.APPS=window.APPS||{};window.APPS['联机']={title:'联机',full:1,render:render};
 /* 已使用过则开机自动连接，桌面图标能收到未读提示 */
@@ -2854,7 +2855,8 @@ var st=document.createElement('style');st.textContent='.pw{position:absolute;ins
 +'.pw .tt{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(40,40,40,.88);color:#fff;padding:9px 18px;border-radius:18px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:9}.pw .tt.on{opacity:1}.pw .em{text-align:center;color:#aaa;padding:60px 0}.pw .sq{padding:0 16px 8px;flex:none}.pw .sq input{width:100%;background:#efefef;border-radius:18px;padding:9px 14px}'
 +'.pw .cg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 20px}.pw .cc{background:#f1f1f2;border-radius:18px;padding:18px 12px;display:flex;align-items:center;gap:10px;cursor:pointer}.pw .cc>svg:first-child{width:32px;height:32px}.pw .cc div{flex:1;min-width:0}.pw .cc b{display:block;font-size:16px}.pw .cc small{color:#888;font-size:11px}.pw .cc>svg:last-child{width:15px;height:15px;color:#999}.pw .sh{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;padding-bottom:10px;border-bottom:1px solid #eee}.pw .sh small{font-size:14px;font-weight:400;color:#888;display:flex;align-items:center;cursor:pointer}.pw .sh svg{width:16px;height:16px}'
 +'.pw .ef{text-align:center;padding:36px 0;color:#888}.pw .ef svg{width:64px;height:64px;color:#c9c9cc}.pw .ef p{margin:8px 0 4px;font-size:16px;color:#777}.pw .ef small{color:#aaa}.pw .up{display:inline-flex;align-items:center;gap:6px;border:1px solid #ccc;border-radius:22px;padding:10px 26px;margin-top:18px;background:#fff;cursor:pointer}.pw .up svg{width:18px;height:18px}.pw .sp2{background:#f1f1f2;border-radius:14px;padding:12px 16px;margin:8px 16px;flex:none}.pw .sp2 div{display:flex;justify-content:space-between;color:#555;font-size:14px}.pw .sp2 u{display:block;height:6px;border-radius:3px;background:#e2e2e4;margin-top:8px;overflow:hidden}.pw .sp2 u i{display:block;height:100%;background:#8a8a8e}'
-+'.pw .fr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee;cursor:pointer}.pw .fr .ft{width:42px;height:42px;border-radius:10px;background:#ececee;display:flex;align-items:center;justify-content:center;color:#666}.pw .fr div{flex:1;min-width:0}.pw .fr b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pw .fr small{color:#999;font-size:12px}.pw .shx{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:flex-end;z-index:8}.pw .shx>div{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px)}.pw .shx h4{margin:0 0 6px;font-size:16px}.pw .shx button{display:block;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid #eee;cursor:pointer}.pw .kv{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee}';
++'.pw .fr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee;cursor:pointer}.pw .fr .ft{width:42px;height:42px;border-radius:10px;background:#ececee;display:flex;align-items:center;justify-content:center;color:#666}.pw .fr div{flex:1;min-width:0}.pw .fr b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pw .fr small{color:#999;font-size:12px}.pw .shx{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:flex-end;z-index:8}.pw .shx>div{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px)}.pw .shx h4{margin:0 0 6px;font-size:16px}.pw .shx button{display:block;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid #eee;cursor:pointer}.pw .kv{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee}'
++'.pw .cc b,.pw .cc small{display:block;line-height:1.35;margin:0}.pw .fr small em{font-style:normal;color:#777}';
 document.head.appendChild(st);
 })();
 /* ---------- 文件仓库 ---------- */
@@ -2867,15 +2869,15 @@ function fz(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':b<107374
 function dt(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()}
 function auto(n){return /\.(gif|webp)$/i.test(n)?'表情包':/\.(png|jpe?g|svg)$/i.test(n)?'美化':/\.json$/i.test(n)?'人设':'世界书'}
 function T(m){var t=R&&R.querySelector('.tt');if(!t)return;t.textContent=m;t.className='tt on';clearTimeout(T.h);T.h=setTimeout(function(){t.className='tt'},1600)}
-window.__whAdd=function(n,blob,c,dl){var f={id:Date.now()+''+(Math.random()*1e3|0),n:n,s:blob.size,c:c||auto(n),t:Date.now(),dl:dl?1:0};W.f.unshift(f);db('s',f.id,blob);save();return f};
-function fid(id){return W.f.filter(function(x){return x.id==id})[0]}
-function frow(f){return '<div class="fr" data-a="fm:'+f.id+'"><i class="ft">'+ic('F')+'</i><div><b>'+E(f.n)+'</b><small>'+fz(f.s)+' · '+f.c+' · '+dt(f.t)+'</small></div><s>'+ic('m',3)+'</s></div>'}
-function fls(){var a=W.f.filter(function(f){return(!wc||f.c==wc)&&(tb!=2||f.dl)&&(!wq||f.n.toLowerCase().indexOf(wq)>-1)});if(!wc&&tb==0&&!all)a=a.slice(0,6);return a.length?a.map(frow).join(''):'<div class="ef">'+ic('fo')+'<p>暂无文件</p><small>'+(tb==2?'从论坛下载的文件会出现在这里':'上传或导入文件，开始管理你的素材')+'</small>'+(tb==2?'':'<br><span class="up" data-a="up">'+ic('+')+' 上传文件</span>')+'</div>'}
+window.__whAdd=function(n,blob,c,dl){var f={id:Date.now()+''+(Math.random()*1e3|0),n:n,s:blob.size,c:c||auto(n),t:Date.now(),dl:dl?1:0};W.f.unshift(f);db('s',f.id,blob);save();ann();return f};
+function fid(id){return W.f.filter(function(x){return x.id==id})[0]||RF[id]}
+function frow(f){var r=f.o;return '<div class="fr" data-a="fm:'+f.id+'"><i class="ft">'+ic('F')+'</i><div><b>'+E(f.n)+'</b><small>'+fz(f.s)+' · '+E(f.c)+' · '+dt(f.t)+(r?' · <em>'+E(f.on||'他人')+(off(f)?'（离线）':'')+'</em>':'')+'</small></div><s>'+(r?ic('d'):ic('m',3))+'</s></div>'}
+function fls(){var a=allf().filter(function(f){return(!wc||f.c==wc)&&(tb!=2||f.dl)&&(!wq||f.n.toLowerCase().indexOf(wq)>-1)});if(!wc&&tb==0&&!all)a=a.slice(0,6);return a.length?a.map(frow).join(''):'<div class="ef">'+ic('fo')+'<p>暂无文件</p><small>'+(tb==2?'从论坛下载的文件会出现在这里':'上传或导入文件，开始管理你的素材')+'</small>'+(tb==2?'':'<br><span class="up" data-a="up">'+ic('+')+' 上传文件</span>')+'</div>'}
 function nav(){return '<div class="nv">'+[['fo','仓库'],['up','上传'],['d','下载'],['u','我的']].map(function(x,i){return '<button class="'+(i==tb&&i!=1?'on':'')+'" data-a="n:'+i+'">'+ic(x[0])+'<span>'+x[1]+'</span></button>'}).join('')+'</div>'}
 function view(){var used=W.f.reduce(function(a,f){return a+f.s},0),h,hd=function(l,t,r){return '<div class="hd"><s data-a="'+l+'">'+ic('<')+'</s><b>'+t+'</b>'+(r?'<span><s data-a="sq">'+ic('q')+'</s><s data-a="mo">'+ic('m',3)+'</s></span>':'')+'</div>'};
-if(tb==3){var n=W.f.length;h=hd('x','我的')+'<div class="sc whs"><div class="kv"><span>文件总数</span><b>'+n+'</b></div>'+CT.map(function(c){return '<div class="kv"><span>'+c[0]+'</span><span>'+W.f.filter(function(f){return f.c==c[0]}).length+'</span></div>'}).join('')+'<div class="kv"><span>已用空间</span><span>'+fz(used)+' / 50 GB</span></div><div class="kv"><span>下载记录</span><span>'+W.f.filter(function(f){return f.dl}).length+'</span></div></div>'}
-else{h=hd(wc?'cb':'x',wc||(tb==2?'下载':'文件仓库'),tb!=2||1)+(sq?'<div class="sq"><input id="wqi" placeholder="搜索文件" value="'+E(wq)+'"></div>':'')+'<div class="sc whs">'+(!wc&&tb==0?'<div class="cg">'+CT.map(function(c){var n=W.f.filter(function(f){return f.c==c[0]}).length;return '<div class="cc" data-a="c:'+c[0]+'">'+ic(c[2])+'<div><b>'+c[0]+'</b><small>'+c[1]+(n?' · '+n:'')+'</small></div>'+ic('>')+'</div>'}).join('')+'</div><div class="sh"><span>最近文件</span><small data-a="al">'+(all?'收起':'全部文件')+ic('>')+'</small></div>':'')+'<div id="fl">'+fls()+'</div></div><div class="sp2"><div><span>仓库空间</span><span>'+fz(used)+' / 50 GB</span></div><u><i style="width:'+(used?Math.max(1,used/5.36870912e10*100):0)+'%"></i></u></div>'}
-var f=sh&&fid(sh),s='';if(f)s='<div class="shx" data-a="sc"><div data-a="no"><h4>'+E(f.n)+'</h4><button data-a="gd">下载到本地</button><div style="padding:12px 0 0;color:#888;font-size:13px">移动到</div><div class="ch">'+CT.map(function(c){return '<u data-a="mv:'+c[0]+'" class="'+(f.c==c[0]?'on':'')+'">'+c[0]+'</u>'}).join('')+'</div><button data-a="del" style="color:#c33">删除文件</button></div></div>';
+if(tb==3){var n=W.f.length;h=hd('x','我的')+'<div class="sc whs"><div class="kv"><span>文件总数</span><b>'+n+'</b></div>'+CT.map(function(c){return '<div class="kv"><span>'+c[0]+'</span><span>'+W.f.filter(function(f){return f.c==c[0]}).length+'</span></div>'}).join('')+'<div class="kv"><span>已用空间</span><span>'+fz(used)+' / 50 GB</span></div><div class="kv"><span>他人共享的文件</span><span>'+Object.keys(RF).length+'</span></div><div class="kv"><span>下载记录</span><span>'+W.f.filter(function(f){return f.dl}).length+'</span></div></div>'}
+else{h=hd(wc?'cb':'x',wc||(tb==2?'下载':'文件仓库'),tb!=2||1)+(sq?'<div class="sq"><input id="wqi" placeholder="搜索文件" value="'+E(wq)+'"></div>':'')+'<div class="sc whs">'+(!wc&&tb==0?'<div class="cg">'+CT.map(function(c){var n=allf().filter(function(f){return f.c==c[0]}).length;return '<div class="cc" data-a="c:'+c[0]+'">'+ic(c[2])+'<div><b>'+c[0]+'</b><small>'+c[1]+(n?' · '+n:'')+'</small></div>'+ic('>')+'</div>'}).join('')+'</div><div class="sh"><span>最近文件</span><small data-a="al">'+(all?'收起':'全部文件')+ic('>')+'</small></div>':'')+'<div id="fl">'+fls()+'</div></div><div class="sp2"><div><span>仓库空间</span><span>'+fz(used)+' / 50 GB</span></div><u><i style="width:'+(used?Math.max(1,used/5.36870912e10*100):0)+'%"></i></u></div>'}
+var f=sh&&fid(sh),s='';if(f)s='<div class="shx" data-a="sc"><div data-a="no"><h4>'+E(f.n)+'</h4><button data-a="gd">下载到本地</button>'+(f.o?'<div style="padding:12px 0 0;color:#888;font-size:13px">来自 '+E(f.on||'他人')+' · 公开共享'+(off(f)?'（对方当前离线）':'')+'</div>':'<div style="padding:12px 0 0;color:#888;font-size:13px">移动到</div><div class="ch">'+CT.map(function(c){return '<u data-a="mv:'+c[0]+'" class="'+(f.c==c[0]?'on':'')+'">'+c[0]+'</u>'}).join('')+'</div><button data-a="del" style="color:#c33">删除文件</button>')+'</div></div>';
 return h+nav()+s+'<div class="tt"></div>'}
 function render(){var s=R.querySelector('.whs'),y=s?s.scrollTop:0;R.innerHTML=view();s=R.querySelector('.whs');if(s)s.scrollTop=y}
 function pick(){var i=document.createElement('input');i.type='file';i.multiple=1;i.onchange=function(){var a=[].slice.call(i.files);if(!a.length)return;a.forEach(function(f){window.__whAdd(f.name,f,wc||'')});tb=0;render();T('已上传 '+a.length+' 个文件')};i.click()}
@@ -2883,12 +2885,58 @@ function click(e){var b=e.target.closest('[data-a]');if(!b)return;var k=b.datase
 if(c=='x')window.closeApp();else if(c=='cb'){wc='';render()}else if(c=='c'){wc=id;tb=0;render()}else if(c=='al'){all=!all;render()}else if(c=='up')pick();
 else if(c=='n'){if(id==1)pick();else{tb=+id;wc='';render()}}
 else if(c=='sq'){sq=!sq;if(!sq)wq='';render();var i=R.querySelector('#wqi');if(i)i.focus()}
-else if(c=='mo'){if(W.f.length&&confirm('清空仓库全部文件？')){W.f.forEach(function(f){db('d',f.id)});W.f=[];save();render()}else if(!W.f.length)T('仓库是空的')}
+else if(c=='mo'){if(W.f.length&&confirm('清空仓库全部文件？')){W.f.forEach(function(f){db('d',f.id)});W.f=[];save();ann();render()}else if(!W.f.length)T('仓库是空的')}
 else if(c=='fm'){sh=id;render()}else if(c=='sc'){sh=0;render()}
-else if(c=='mv'){f=fid(sh);if(f){f.c=id;save()}sh=0;render()}
-else if(c=='del'){if(confirm('删除这个文件？')){W.f=W.f.filter(function(x){return x.id!=sh});db('d',sh);save();sh=0;render()}}
-else if(c=='gd'){f=fid(sh);sh=0;render();if(f)db('g',f.id).then(function(bl){if(!bl){T('文件内容不可用');return}var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.n;document.body.appendChild(a);a.click();a.remove()})}}
-window.APPS=window.APPS||{};window.APPS['仓库']={title:'文件仓库',full:1,render:function(el){el.innerHTML='';R=document.createElement('div');R.className='pw wh';el.appendChild(R);R.onclick=click;R.oninput=function(e){if(e.target.id=='wqi'){wq=e.target.value.trim().toLowerCase();R.querySelector('#fl').innerHTML=fls()}};tb=0;wc='';all=0;wq='';sq=0;sh=0;render()}}
+else if(c=='mv'){f=fid(sh);if(f&&!f.o){f.c=id;save();ann()}sh=0;render()}
+else if(c=='del'){if(confirm('删除这个文件？')){W.f=W.f.filter(function(x){return x.id!=sh});db('d',sh);save();ann();sh=0;render()}}
+else if(c=='gd'){f=fid(sh);sh=0;render();if(f&&f.o)rget(f);else if(f)db('g',f.id).then(function(bl){if(!bl){T('文件内容不可用');return}var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.n;document.body.appendChild(a);a.click();a.remove()})}}
+/* ---- 共享：仓库里自己上传的文件，所有联机用户都能看到并下载（文件留在上传者手机里，点对点中转） ---- */
+var RF={},TR={},CH='wh-pub',CK=98304,MAX=40*1048576,at,rt1;
+var UID=(function(){try{var u=localStorage.getItem('wh_uid');if(!u){u=Math.random().toString(36).slice(2,10);localStorage.setItem('wh_uid',u)}return u}catch(e){return Math.random().toString(36).slice(2,10)}})();
+function myName(){try{var m=JSON.parse(localStorage.getItem('lj_me'));return(m&&m.name)||'旅人'}catch(e){return'旅人'}}
+function net(){return window.LJ&&LJ.NET}
+function off(f){return Date.now()-f.seen>75000}
+function allf(){var a=W.f.slice(),k;for(k in RF)a.push(RF[k]);return a.sort(function(x,y){return y.t-x.t})}
+function nsend(ev,d){var N=net();if(N)N.send(CH,ev,d)}
+function cat(){nsend('cat',{o:UID,on:myName(),f:W.f.filter(function(f){return!f.dl&&f.s<=MAX}).slice(0,300).map(function(f){return{id:f.id,n:f.n,s:f.s,c:f.c,t:f.t}})})}
+function ann(){clearTimeout(at);at=setTimeout(cat,600)}
+function refresh(){clearTimeout(rt1);rt1=setTimeout(function(){if(!R||!R.isConnected||sh)return;if(sq){var l=R.querySelector('#fl');if(l)l.innerHTML=fls()}else render()},300)}
+var OK=/^[\w.\-]{1,40}$/;
+function onMsg(ev,d){if(!d||typeof d!='object')return;
+if(ev=='want'){setTimeout(cat,Math.random()*800)}
+else if(ev=='cat'&&OK.test(d.o||'')&&d.o!=UID&&Array.isArray(d.f)){var k;for(k in RF)if(RF[k].o==d.o)delete RF[k];
+d.f.slice(0,300).forEach(function(x){if(!x||!OK.test(String(x.id||'')))return;var n=String(x.n||'').slice(0,120),c=String(x.c||''),ok=CT.some(function(z){return z[0]==c}),key=d.o+'~'+x.id;
+RF[key]={id:key,rid:String(x.id),o:d.o,on:String(d.on||'').slice(0,20),n:n,s:+x.s||0,c:ok?c:auto(n),t:+x.t||Date.now(),seen:Date.now()}});refresh()}
+else if(ev=='get'&&d.to==UID&&OK.test(String(d.from||''))){give(d)}
+else if(ev=='nf'&&d.to==UID){fail(d.o+'~'+d.id,'对方已删除该文件')}
+else if(ev=='ck'&&d.to==UID){recv(d)}}
+function give(d){var f=W.f.filter(function(x){return x.id==d.id})[0],key='s'+d.from+d.id;
+if(!f||f.dl||f.s>MAX){nsend('nf',{to:d.from,o:UID,id:d.id});return}
+if(TR[key])return;TR[key]=1;
+db('g',f.id).then(function(bl){if(!bl){delete TR[key];nsend('nf',{to:d.from,o:UID,id:d.id});return}
+var n=Math.ceil(bl.size/CK)||1,i=0;
+(function next(){if(i>=n){delete TR[key];return}var fr=new FileReader();
+fr.onload=function(){var s=String(fr.result);nsend('ck',{to:d.from,o:UID,id:d.id,i:i,n:n,d:s.slice(s.indexOf(',')+1)});i++;setTimeout(next,90)};
+fr.onerror=function(){delete TR[key]};fr.readAsDataURL(bl.slice(i*CK,(i+1)*CK))})()})}
+function tmo(k){var t=TR['r'+k];if(!t)return;clearTimeout(t.h);t.h=setTimeout(function(){fail(k,'下载超时，对方可能已离线')},15000)}
+function fail(k,m){var t=TR['r'+k];if(!t)return;clearTimeout(t.h);delete TR['r'+k];T(m)}
+function rget(f){if(f.s>MAX){T('文件太大，无法在线传输');return}if(off(f)){T('对方当前不在线，稍后再试');return}if(TR['r'+f.id]){T('正在下载中…');return}
+TR['r'+f.id]={f:f,p:[],g:0,n:0,h:0};tmo(f.id);T('开始下载「'+f.n+'」');nsend('get',{to:f.o,from:UID,id:f.rid})}
+function recv(d){var key=d.o+'~'+d.id,t=TR['r'+key];if(!t||typeof d.i!='number'||typeof d.n!='number'||d.n<1||d.n>600||d.i<0||d.i>=d.n||typeof d.d!='string')return;
+t.n=d.n;if(!t.p[d.i]){t.p[d.i]=d.d;t.g++}tmo(key);
+if(t.g<t.n){if(t.g%10==0)T('下载中 '+Math.round(t.g/t.n*100)+'%');return}
+clearTimeout(t.h);delete TR['r'+key];var parts=[];
+try{for(var j=0;j<t.n;j++){var b=atob(t.p[j]),u=new Uint8Array(b.length);for(var q=0;q<b.length;q++)u[q]=b.charCodeAt(q);parts.push(u)}}catch(e){T('文件损坏，请重试');return}
+var bl=new Blob(parts);window.__whAdd(t.f.n,bl,t.f.c,1);
+var a=document.createElement('a'),url=URL.createObjectURL(bl);a.href=url;a.download=t.f.n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},3000);
+T('已下载「'+t.f.n+'」');if(R&&R.isConnected&&!sh)render()}
+var booted=0;
+function boot(){if(window.LJ&&LJ.ensure)LJ.ensure();var N=net();if(!N)return;if(!booted){booted=1;N.join(CH,onMsg);setTimeout(function(){nsend('want',{});cat()},1200)}}
+function wake(){boot();nsend('want',{});cat()}
+if(window.LJ&&LJ.hooks)LJ.hooks.push(function(w){if(w=='net'&&booted&&net()&&net().ready){nsend('want',{});setTimeout(cat,400)}});
+setInterval(function(){var N=net(),k,ch=0;if(N&&N.ready&&booted)cat();for(k in RF)if(Date.now()-RF[k].seen>600000){delete RF[k];ch=1}if(ch)refresh()},30000);
+setTimeout(boot,1500);
+window.APPS=window.APPS||{};window.APPS['仓库']={title:'文件仓库',full:1,render:function(el){el.innerHTML='';R=document.createElement('div');R.className='pw wh';el.appendChild(R);R.onclick=click;R.oninput=function(e){if(e.target.id=='wqi'){wq=e.target.value.trim().toLowerCase();R.querySelector('#fl').innerHTML=fls()}};tb=0;wc='';all=0;wq='';sq=0;sh=0;render();wake()}}
 })();
 /* ---------- 论坛 ---------- */
 (function(){
@@ -4281,4 +4329,14 @@ if(!W.S._gseed){W.S._gseed=1;var V=[{id:'gm_s',n:'水',av:AVS[0],p:'温柔，爱
 })();
 </script>
 
+<style id="botfix">
+/* 底部空白收紧：只减多余留白，保留底栏高度，不遮挡功能 */
+.wx .wxbot{padding-bottom:calc(env(safe-area-inset-bottom,0px)*.5 + 8*var(--u))!important}
+.wx .wxbot .wxpn{padding-bottom:calc(6*var(--u))!important}
+.wx .wxbot .wxsk{padding-bottom:0!important}
+.wx .wxmsg{padding-bottom:calc(16*var(--u))!important}
+.sfs{padding-bottom:calc(130*var(--u))!important}
+.wxs{padding-bottom:calc(130*var(--u))!important}
+#ahome{height:16px!important}
+</style>
 </body></html>
