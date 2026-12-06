@@ -2362,7 +2362,10 @@ function finish(){var c=D;if(!c.name.trim()){toast('请先填写 CHAR 昵称');r
  save();toast('已保存：'+c.name);var from=V.from;setTimeout(function(){if(from=='cp'){V=stack.pop()||{n:'us'};draw()}else window.openApp('\u5fae\u4fe1')},650)}
 /* ===== 与微信联动 ===== */
 function sync(){var w=window.WXS;if(!w)return;S.chars.forEach(function(c){var e=w.by(c.id);if(!e)w.C.push({id:c.id,n:c.name,h:'@'+c.name,ph:c.phone||'',pre:'',tm:'',r:['嗯，我在。','好呀～','我听着呢。']});else{e.n=c.name;e.h='@'+c.name;e.ph=c.phone||''}})}
-function promptFor(id){var c=chById(id),u=cur(),a=[];
+function promptFor(id){var c=chById(id),u=cur(),a=[],now=new Date(),pad=function(n){return ('0'+n).slice(-2)},week=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+ var offset=-now.getTimezoneOffset(),tz='UTC'+(offset>=0?'+':'-')+pad(Math.floor(Math.abs(offset)/60))+':'+pad(Math.abs(offset)%60),zone='';try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ var realNow=now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 '+week[now.getDay()]+' '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+ a.push('【现实时间感知｜每次回复前必须读取】','当前真实设备本地时间：'+realNow+'（'+tz+(zone?'；时区 '+zone:'')+'）','以上时间由设备实时获取，是当前唯一可信的现实时间。你必须据此理解现在是白天、夜晚、凌晨、工作日或周末，并自然调整问候、作息、活动与对话内容。','不要把旧聊天中的时间、故事设定时间或你自行猜测的时间当成现在；不要声称刚刚发生了现实事件。若用户问现在几点、今天星期几或日期，按此处时间准确回答。每次生成回复都以本次提供的时间为准，不要沿用上一轮时间。');
  if(c){a.push('【CHAR 角色设定】','名字：'+c.name);if(c.gender)a.push('性别：'+c.gender);if(c.phone)a.push('电话号码：'+c.phone);if(c.birth)a.push('生日：'+c.birth);if(c.bio)a.push('简介：'+c.bio);if(c.xg)a.push('性格：'+c.xg);if(c.sp)a.push('说话风格：'+c.sp);if(c.bj)a.push('背景设定：'+c.bj)}
  var ui=[];if(u.name&&!(u.kind=='main'&&u.name=='我'))ui.push('名字/称呼：'+u.name);if(u.gender)ui.push('性别：'+u.gender);if(u.birth)ui.push('生日：'+u.birth);if(u.bio)ui.push('简介：'+u.bio);if(u.wg)ui.push('外貌：'+u.wg);if(u.xg)ui.push('性格：'+u.xg);if(u.bj)ui.push('背景：'+u.bj);
  if(ui.length||u.kind!='main')a.push('【USER 当前身份：'+KN[u.kind]+'】'+(u.kind=='mask'?'（USER 此刻戴着面具，请把对方当作下面这个人）':u.kind=='alt'?'（USER 此刻使用小号聊天）':''),ui.join('\n'));
@@ -2979,15 +2982,17 @@ var st2=document.getElementById('st2');if(st2){var ic0=document.createElement('d
 #dksh{position:absolute;inset:0;display:none;pointer-events:auto}
 #dksh.on{display:flex;align-items:flex-end}
 #dksh .bk{position:absolute;inset:0;background:rgba(0,0,0,.3)}
-.pn{position:relative;width:100%;max-height:82%;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.pn{position:relative;width:100%;max-width:100vw;min-width:0;max-height:88%;overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
 .pn h4{margin:0 0 4px;font-size:17px;text-align:center}
 .pn label{font-size:13px;color:#777;display:flex;flex-direction:column;gap:5px}
 .pn input:not([type=range]){border:1px solid #ddd;border-radius:10px;padding:10px;font-size:16px}
 .pn button{border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:600;background:#f0f0f2;color:#111}
 .pn .dng{color:#e5342f}
-.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gi{background:#f4f4f6;border-radius:14px;padding:8px;text-align:center;font-size:14px;color:#444}
-.gi .pv{height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pn>.gr{display:grid;width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;row-gap:10px;align-items:start;overflow:visible;box-sizing:border-box}
+.pn>.gr>.gi{width:100%;min-width:0;max-width:100%;overflow:hidden;background:#f4f4f6;border-radius:18px;padding:8px;text-align:center;font-size:14px;color:#444;box-sizing:border-box}
+.pn>.gr>.gi .pv{width:100%;height:190px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.pn>.gr>.gi .pv>.dkw{flex:none;max-width:100%;transform-origin:center center}
+.pn>.gr>.gi>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0 2px}
 #dkt{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:9px 16px;border-radius:16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #dkt.on{opacity:1}
 .dkw{position:absolute;-webkit-user-select:none}
@@ -3031,9 +3036,12 @@ pola:{n:'拍立得',w:340,h:371,d:{c:'good days'},ph:1,f:[['c','文字']],
 chat:{n:'气泡',w:340,h:353,d:{a:'hey, you',b:'seem cool'},f:[['a','第一行'],['b','第二行']],
  r:function(d){return a(0,0,340,188,'border-radius:62px;background:#efefef;box-shadow:0 5px 14px rgba(0,0,0,.12)')+tail(286,170,'#efefef')+a(54,48,270,96,fo(700,38,46)+TX,E(d.a)+'<br>'+E(d.b))+hb(89,260,-34)+a(17,224,276,107,'border-radius:54px;background:#9d9d9d')+tail(34,318,'#9d9d9d',1)+[101,156,211].map(function(x){return a(x-11,266,22,22,'border-radius:50%;background:#f4f4f4')}).join('')}},
 tick:{n:'便签',w:400,h:218,d:{t:'just us'},ph:1,f:[['t','标题']],
- r:function(d){var u='mk'+(++UID);return '<svg style="position:absolute;left:0;top:0;filter:drop-shadow(0 5px 10px rgba(0,0,0,.12))" width="400" height="218"><defs><mask id="'+u+'"><rect width="400" height="218" fill="#fff"/>'+[31,72,109,147,185].map(function(y){return '<circle cx="6" cy="'+y+'" r="12" fill="#000"/>'}).join('')+'</mask></defs><rect width="400" height="218" rx="30" fill="#f2f2f2" mask="url(#'+u+')"/></svg>'+ph(d,48,32,143,158,12)+a(223,58,170,44,fo(700,28,44)+TX,E(d.t)+' <span style="color:#aaa;font-size:22px">♡</span>')+a(223,118,143,7,BAR)+a(223,146,143,7,BAR)+a(223,174,143,7,BAR)+tape(139,-27,125,-4)}}
+ r:function(d){var u='mk'+(++UID);return '<svg style="position:absolute;left:0;top:0;filter:drop-shadow(0 5px 10px rgba(0,0,0,.12))" width="400" height="218"><defs><mask id="'+u+'"><rect width="400" height="218" fill="#fff"/>'+[31,72,109,147,185].map(function(y){return '<circle cx="6" cy="'+y+'" r="12" fill="#000"/>'}).join('')+'</mask></defs><rect width="400" height="218" rx="30" fill="#f2f2f2" mask="url(#'+u+')"/></svg>'+ph(d,48,32,143,158,12)+a(223,58,170,44,fo(700,28,44)+TX,E(d.t)+' <span style="color:#aaa;font-size:22px">♡</span>')+a(223,118,143,7,BAR)+a(223,146,143,7,BAR)+a(223,174,143,7,BAR)+tape(139,-27,125,-4)}},
+time:{n:'现实时间',w:400,h:218,d:{},f:[],r:function(){var d=new Date(),z=function(n){return ('0'+n).slice(-2)},wd=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];return a(0,0,400,218,'border-radius:30px;'+CARD)+a(28,22,344,28,'font-size:18px;letter-spacing:3px;color:#999','LOCAL TIME')+a(28,60,344,78,'font-size:66px;line-height:78px;font-weight:500;letter-spacing:-2px;color:#222','<span class="clock-time">'+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+'</span>')+a(30,151,340,34,'font-size:22px;color:#777','<span class="clock-date">'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日</span><span style="float:right" class="clock-day">'+wd[d.getDay()]+'</span>')}}
 };
 function fill(el,w){var t=T[w.t],s=w.s||1;el.style.width=t.w*s+'px';el.style.height=t.h*s+'px';el.innerHTML='<div class="dki" style="width:'+t.w+'px;height:'+t.h+'px;transform:scale('+s+')">'+t.r(w.d)+'</div>';if(w.d.photo)[].forEach.call(el.querySelectorAll('.ph'),function(p){p.style.backgroundImage='url("'+w.d.photo+'")'})}
+function refreshClock(){var d=new Date(),z=function(n){return ('0'+n).slice(-2)},wd=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];document.querySelectorAll('.dkw .clock-time').forEach(function(e){e.textContent=z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())});document.querySelectorAll('.dkw .clock-date').forEach(function(e){e.textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'});document.querySelectorAll('.dkw .clock-day').forEach(function(e){e.textContent=wd[d.getDay()]})}
+setInterval(refreshClock,1000);
 /* ---- 单元（图标/小组件）---- */
 function setPos(u,c,x,y){var P=c=='0'?st:c=='1'?st2:bt;if(u.el.parentNode!==P){P.appendChild(u.el);if(u.lb)P.appendChild(u.lb)}u.c=c;u.x=x;u.y=y;u.el.style.left=x+'px';u.el.style.top=y+'px';if(u.lb){u.lb.style.left=(x+u.lw)+'px';u.lb.style.top=(y+u.lh)+'px'}}
 function icon(u){var im=u.el.querySelector('img'),url=S.ic[u.key];if(!im||!u.el.classList.contains('ic'))return;if(!im._o)im._o=im.src;if(url){im.src=url;im.style.cssText='border-radius:24%;box-shadow:0 4px 10px rgba(0,0,0,.18);object-fit:cover'}else{im.src=im._o;im.style.cssText=''}}
