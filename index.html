@@ -2370,6 +2370,9 @@ function promptFor(id){var c=chById(id),u=cur(),a=[],now=new Date(),pad=function
  var ui=[];if(u.name&&!(u.kind=='main'&&u.name=='我'))ui.push('名字/称呼：'+u.name);if(u.gender)ui.push('性别：'+u.gender);if(u.birth)ui.push('生日：'+u.birth);if(u.bio)ui.push('简介：'+u.bio);if(u.wg)ui.push('外貌：'+u.wg);if(u.xg)ui.push('性格：'+u.xg);if(u.bj)ui.push('背景：'+u.bj);
  if(ui.length||u.kind!='main')a.push('【USER 当前身份：'+KN[u.kind]+'】'+(u.kind=='mask'?'（USER 此刻戴着面具，请把对方当作下面这个人）':u.kind=='alt'?'（USER 此刻使用小号聊天）':''),ui.join('\n'));
  if(c&&S.cp.char==c.id)a.push('【关系】你与 USER 是情侣，已在一起 '+days()+' 天（'+S.cp.start+' 起）。');
+ // 防止 CHAR 复读：把最近几条 CHAR 已说过的话明确提供给模型作为避重复依据
+ var hist=(window.WXS&&WXS.S&&WXS.S[id])||[],recent=hist.filter(function(m){return m&&!m[0]&&m[1]&&!/^\[(图片|语音|视频|通话中|已收款|红包已领取|已退回)/.test(String(m[1]))}).slice(-8).map(function(m){return String(m[1]).replace(/^\[通话中\]\s*/,'').trim()}).filter(Boolean);
+ a.push('【严格防重复回复规则】','每次回复都必须结合 USER 最新一条消息，提供新的、直接相关的回应。严禁复述、改写或换词重复你刚刚说过的话；严禁连续使用相同的开场白、口头禅、安慰语或相同句式。不要把已经回答过的问题再回答一遍，也不要无故重复问候、确认或总结。若 USER 只是延续话题，就自然接着聊并推进内容；若没有新内容可补充，可以简短回应，不要为了凑字数重复旧话。保持角色语气，但每次表达要有变化。以下是你最近已经说过的话，只用于避开重复，绝不可照抄：'+(recent.length?'\n'+recent.map(function(x,i){return (i+1)+'. '+x.slice(0,220)}).join('\n'):'（暂无历史回复）'));
  return a.length?'\n\n'+a.join('\n'):''}
 function openCreate(fromCp){ctab='info';newDraft();if(fromCp){stack.push(V);V={n:'create',from:'cp'};draw()}else{stack=[];V={n:'create',from:'wx'};window.openApp('创建角色')}}
 window.CHX={create:function(){openCreate(0)},prompt:promptFor,
