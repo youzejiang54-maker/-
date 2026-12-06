@@ -388,6 +388,13 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
 .wlh .wlk,.wxt .wxc[data-a="back"]{width:calc(80*var(--u))!important;height:calc(80*var(--u))!important}
 .wlh .wlk svg,.wxt .wxc[data-a="back"] svg{width:calc(24*var(--u))!important;height:calc(40*var(--u))!important}
 </style>
+<style>
+.wxtyping .wxmeta{color:#999!important}
+.wxtypingbubble{display:flex;align-items:center;gap:6px;width:max-content;min-width:58px;padding:15px 19px;background:#ececec;border-radius:22px;margin-top:2px}
+.wxtypingbubble i{display:block;width:6px;height:6px;border-radius:50%;background:#999;animation:wxTypingDot 1.15s infinite ease-in-out}
+.wxtypingbubble i:nth-child(2){animation-delay:.16s}.wxtypingbubble i:nth-child(3){animation-delay:.32s}
+@keyframes wxTypingDot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+</style>
 </head><body>
 <script>
 /* ===== 一机一码授权：设备码 + QQ号 → 激活码（改 SECRET 后需同步改生成器） ===== */
@@ -522,7 +529,7 @@ var N={live:'【全局活人感系统提示词】',persona:'【严格贴合原�
 var on={live:true,persona:true,world:true,dedupe:true};
 function chat(base){
  var parts=[base||''],note='说明：提示词中的 CHAR 指你正在扮演的角色，USER 指正在和你聊天的用户。';
- ['live','persona','world'].forEach(function(k){if(on[k]&&T[k])parts.push(N[k]+'\n'+T[k])});
+ ['dedupe','live','persona','world'].forEach(function(k){if(on[k]&&T[k])parts.push(N[k]+'\n'+T[k])});
  parts.splice(1,0,note);
  return parts.join('\n\n');
 }
@@ -614,26 +621,38 @@ if(tab=='dis'||tab=='me')body='<div style="text-align:center;color:#aaa;margin-t
 else body=(tab=='msg'?'<div class="wlg">'+[['all','All'],['chr','Characters'],['con','Contacts']].map(function(x){return '<button data-a="s:'+x[0]+'" class="'+(seg==x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>':'')+'<div id="wl" class="wll"></div>';
 el.innerHTML='<div class="wx" style="background:#fafafa"><div class="wls"><div class="wlh"><button class="wlk" data-a="exit">'+I.bk.replace('<svg','<svg style="width:calc(24*var(--u));height:calc(40*var(--u))"')+'</button>'+(tab=='dis'||tab=='me'?'':'<button data-a="srch">'+TI.srch+'</button><button data-a="new">'+TI.plus+'</button>')+'</div><h1 class="wlt">'+T+'</h1>'+(srch&&tab!='dis'&&tab!='me'?'<div class="wlq"><input id="wq" placeholder="Search" value="'+esc(q)+'"></div>':'')+body+'</div><div class="wlb">'+[['msg','Messages'],['con','Contacts'],['dis','Discover'],['me','Me']].map(function(x){return '<button data-a="t:'+x[0]+'"'+(tab==x[0]?' class="on"':'')+'>'+TI[x[0]](tab==x[0])+'<span>'+x[1]+'</span></button>'}).join('')+'</div><div class="wxh" data-a="exit"><i></i></div></div>';
 if(tab=='me'&&window.WXX)window.WXX.me(el);if($('wl'))lists();var w=$('wq');if(w){w.oninput=function(){q=this.value.trim().toLowerCase();lists()};if(!w._f){w._f=1;w.focus()}}}
+var TYP=Object.create(null);
 function bubbles(){var a=S[cur]||[],h='',c=by(cur),i=0;while(i<a.length){var m=a[i],j=i,bs='';while(j<a.length&&a[j][0]==m[0]&&a[j][2]-a[i][2]<60000){bs+='<div class="wxbr"><div class="wxbl" data-bx="'+j+'">'+(window.WXR?WXR.html(a[j],j):esc(a[j][1]))+'</div><span class="wxd" data-x="'+j+'">\u00b7\u00b7\u00b7</span></div>';j++}
 var me=m[0],meta=me?'<div class="wxmeta">SENT \u00b7 '+fmt(m[2])+'<b>@'+(window.CHX?CHX.myName():'Me')+'</b></div>':'<div class="wxmeta"><b>'+esc(c.h)+'</b>RECEIVED \u00b7 '+fmt(m[2])+'</div>';
 h+='<div class="wxg'+(me?' me':'')+'"><div class="wxa">'+av(me?'me':cur)+'</div><div class="wxcol">'+meta+bs+'</div></div>';i=j}
-var b=$('wm');b.innerHTML=h;b.scrollTop=b.scrollHeight}
+if(TYP[cur])h+='<div class="wxg wxtyping"><div class="wxa">'+av(cur)+'</div><div class="wxcol"><div class="wxmeta"><b>'+esc(c.h)+'</b>正在输入中</div><div class="wxtypingbubble"><i></i><i></i><i></i></div></div></div>';
+var b=$('wm');if(b){b.innerHTML=h;b.scrollTop=b.scrollHeight}}
 function chat(id){cur=id;delete UN[id];S._un=UN;save();var c=by(id),el=$('ac');el.innerHTML='<div class="wx" style="background:#f9f9f9"><div class="wxt"><button class="wxc" data-a="back">'+I.bk.replace('<svg','<svg style="width:calc(24*var(--u));height:calc(40*var(--u))"')+'</button><div class="wxpill">'+av(id)+c.n+I.chv+'</div><button class="wxc" data-a="more">'+I.mo+'</button></div><div class="wxmsg" id="wm"></div><div class="wxbot"><div class="wxbar"><button class="wxc" data-a="plus">'+I.plus+'</button><div class="in"><input id="wi" placeholder="Type a message..."></div><button class="sd" data-a="send">'+I.up+'</button></div></div><div class="wxh" data-a="exit"><i></i></div></div>';bubbles();$('wi').onkeydown=function(e){if(e.key=='Enter'){e.preventDefault();send()}}}
 function add(id,me,t){(S[id]=S[id]||[]).push([me,t,Date.now()]);live[id]=Date.now();save()}
 function splitMsg(r){
- // CHAR 一次回复只生成一条连续消息，禁止把同一段回复拆成多条连续气泡刷屏。
- var x=String(r||'').replace(/\r/g,'').replace(/<br\s*\/?>/ig,' ').replace(/\|\|\|/g,' ').replace(/\n+/g,' ').replace(/[ \t]+/g,' ').trim();
- return x?[x]:[]
+ // 强制单条气泡：合并换行、分段标记；再过滤同一回复内部语义重复的句子。
+ var x=String(r||'').replace(/\r/g,'').replace(/<br\s*\/?\s*>/ig,' ').replace(/\|\|\|/g,' ').replace(/[\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim();
+ x=x.replace(/^(?:CHAR|助手|assistant)\s*[:：]\s*/i,'').replace(/^```[\w-]*\s*/,'').replace(/```$/,'').trim();
+ if(!x)return [];
+ var parts=x.match(/[^。！？!?；;]+[。！？!?；;]?/g)||[x],kept=[];
+ function norm(t){return String(t||'').toLowerCase().replace(/[\s，。！？、；：,.!?;:'"“”‘’（）()【】\[\]…—-]/g,'')}
+ function overlap(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;if(Math.min(a.length,b.length)<7)return 0;
+  function grams(z){var o={};for(var i=0;i<z.length-1;i++){var g=z.slice(i,i+2);o[g]=(o[g]||0)+1}return o}
+  var A=grams(a),B=grams(b),hit=0,na=0,nb=0;Object.keys(A).forEach(function(k){na+=A[k];if(B[k])hit+=Math.min(A[k],B[k])});Object.keys(B).forEach(function(k){nb+=B[k]});return na+nb?2*hit/(na+nb):0
+ }
+ parts.forEach(function(p){p=p.trim();if(!p)return;if(kept.some(function(q){return overlap(p,q)>=.62 || (norm(p).length>=9&&norm(q).indexOf(norm(p))>=0)}))return;kept.push(p)});
+ kept=kept.slice(0,3);var out=kept.join('');if(out.length>120)out=out.slice(0,120).replace(/[，、；：]$/,'')+'。';
+ return out?[out]:[]
 }
 function addSeq(id,r){var seg=splitMsg(r),x=seg[0];if(!x)return;
  // 防止模型把刚刚说过的内容再次发送；完全重复或高度相似时直接拦截。
  var hist=(S[id]||[]).filter(function(m){return m&&!m[0]&&m[1]&&!/^\[(图片|语音|视频|通话中|已收款|红包已领取|已退回)/.test(String(m[1]))}).slice(-6).map(function(m){return String(m[1]).replace(/\s/g,'').toLowerCase()});
  var norm=x.replace(/\s/g,'').toLowerCase();
  function sim(a,b){if(!a||!b)return 0;if(a===b)return 1;var aa=a.split(''),bb=b.split(''),sa={},sb={};aa.forEach(function(z){sa[z]=(sa[z]||0)+1});bb.forEach(function(z){sb[z]=(sb[z]||0)+1});var hit=0,total=0;Object.keys(sa).forEach(function(z){hit+=Math.min(sa[z],sb[z])});total=aa.length+bb.length-hit;return total?hit/total:0}
- if(hist.some(function(h){return sim(norm,h)>.78|| (Math.min(norm.length,h.length)>=12&&(norm.indexOf(h)>-1||h.indexOf(norm)>-1))}))return;
+ if(hist.some(function(h){return sim(norm,h)>.58|| (Math.min(norm.length,h.length)>=8&&(norm.indexOf(h)>-1||h.indexOf(norm)>-1))}))return;
  add(id,0,x);if(cur==id)bubbles();else{UN[id]=1;S._un=UN;save()}
 }window.WXS={addSeq:addSeq,splitMsg:splitMsg,C:C,S:S,save:save,by:by,send:send,cur:function(){return cur},redraw:function(){bubbles()},get:function(i){return S[i]||[]},add:add};
-function send(txt){var i=$('wi'),t=txt||(i&&i.value.trim());if(!t)return;var id=cur;if(!window.APIX||!APIX.ready()){APIX&&APIX.toast('请先在 设置 › 更多功能 › API 管理 中配置密钥和地址');return}add(id,1,t);if(i)i.value='';bubbles();var c=by(id),h=(S[id]||[]).slice(-20).map(function(m){return{role:m[0]?'user':'assistant',content:m[1]}});h.unshift({role:'system',content:(window.BUILTIN_PROMPTS?BUILTIN_PROMPTS.chat('你是「'+c.n+'」，正在和用户聊天。请以该角色身份自然、简短地回复。'+(window.CHX?CHX.prompt(id):'')+(window.WXR?WXR.rule():'')+(window.MEMX?MEMX.brief():'')):'你是「'+c.n+'」，正在和用户聊天。请以该角色身份自然、简短地回复。'+(window.CHX?CHX.prompt(id):'')+(window.WXR?WXR.rule():'')+(window.MEMX?MEMX.brief():''))});APIX.chat(window.WBX?WBX.apply(h,'online',id):h).then(function(r){addSeq(id,r)},function(e){APIX.toast('对话失败：'+e.message)})}
+function send(txt){var i=$('wi'),t=txt||(i&&i.value.trim());if(!t)return;var id=cur;if(TYP[id])return;if(!window.APIX||!APIX.ready()){APIX&&APIX.toast('请先在 设置 › 更多功能 › API 管理 中配置密钥和地址');return}add(id,1,t);if(i)i.value='';TYP[id]=1;bubbles();var c=by(id),h=(S[id]||[]).slice(-20).map(function(m){return{role:m[0]?'user':'assistant',content:m[1]}});h.unshift({role:'system',content:(window.BUILTIN_PROMPTS?BUILTIN_PROMPTS.chat('你是「'+c.n+'」，正在和用户聊天。请以该角色身份自然、简短地回复。'+(window.CHX?CHX.prompt(id):'')+(window.WXR?WXR.rule():'')+(window.MEMX?MEMX.brief():'')):'你是「'+c.n+'」，正在和用户聊天。请以该角色身份自然、简短地回复。'+(window.CHX?CHX.prompt(id):'')+(window.WXR?WXR.rule():'')+(window.MEMX?MEMX.brief():''))});APIX.chat(window.WBX?WBX.apply(h,'online',id):h).then(function(r){addSeq(id,r)},function(e){APIX.toast('对话失败：'+e.message)}).then(function(){delete TYP[id];if(cur==id)bubbles()})}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#ac .wx [data-o],#ac .wx [data-a],#ac .wx [data-x]');if(!t)return;
 if(t.dataset.o)return chat(t.dataset.o);
 if(t.dataset.x!=null){S[cur].splice(+t.dataset.x,1);save();return bubbles()}
@@ -2384,7 +2403,7 @@ function promptFor(id){var c=chById(id),u=cur(),a=[],now=new Date(),pad=function
  if(c&&S.cp.char==c.id)a.push('【关系】你与 USER 是情侣，已在一起 '+days()+' 天（'+S.cp.start+' 起）。');
  // 防止 CHAR 复读：把最近几条 CHAR 已说过的话明确提供给模型作为避重复依据
  var hist=(window.WXS&&WXS.S&&WXS.S[id])||[],recent=hist.filter(function(m){return m&&!m[0]&&m[1]&&!/^\[(图片|语音|视频|通话中|已收款|红包已领取|已退回)/.test(String(m[1]))}).slice(-8).map(function(m){return String(m[1]).replace(/^\[通话中\]\s*/,'').trim()}).filter(Boolean);
- a.push('【最高优先级：禁止复读与刷屏】','你每次只能发送一条完整、自然的回复，默认 1—3 句话，控制在 20—60 个汉字；不要拆成多段，不要连续发送多条消息，不要用多条气泡表达同一件事。','只回应 USER 最新一条消息中尚未得到回应的重点。一个事实、时间、提醒、问题或观点只说一次；说过就视为已完成，禁止换词复述、补充式重复、反问式重复或再次总结。尤其禁止连续重复时间、日期、刚发生的事情、同一个提醒或同一个问题。','如果上一条回复已经回答了某个问题，本轮不要再次回答；如果 USER 没有提出新问题，不要主动重复旧话题。可以自然接一句新内容，也可以简短回应。宁可少说，也不许重复凑字数。','以下是最近的 CHAR 发言，只用于检查重复；不得复述其中的信息，除非 USER 明确再次询问：'+(recent.length?'\n'+recent.map(function(x,i){return (i+1)+'. '+x.slice(0,220)}).join('\n'):'（暂无历史回复）'));
+ a.push('【最高优先级：禁止复读与刷屏｜程序强制规则】','每次只允许输出一条消息、一个气泡。严禁把一条回复拆成多条连续消息，严禁用换行、分段符或连续短句制造刷屏效果。回复最多三句话；如果已经表达过同一事实或意思，直接删掉，不得换词再说。若没有新内容，只需一句简短回应或停止。','特别注意：不得在同一条回复里重复报时间/日期、重复提醒、重复问同一个问题、重复描述同一件事。不得把刚刚说过的内容再说一遍。','你每次只能发送一条完整、自然的回复，默认 1—3 句话，控制在 20—60 个汉字；不要拆成多段，不要连续发送多条消息，不要用多条气泡表达同一件事。','只回应 USER 最新一条消息中尚未得到回应的重点。一个事实、时间、提醒、问题或观点只说一次；说过就视为已完成，禁止换词复述、补充式重复、反问式重复或再次总结。尤其禁止连续重复时间、日期、刚发生的事情、同一个提醒或同一个问题。','如果上一条回复已经回答了某个问题，本轮不要再次回答；如果 USER 没有提出新问题，不要主动重复旧话题。可以自然接一句新内容，也可以简短回应。宁可少说，也不许重复凑字数。','以下是最近的 CHAR 发言，只用于检查重复；不得复述其中的信息，除非 USER 明确再次询问：'+(recent.length?'\n'+recent.map(function(x,i){return (i+1)+'. '+x.slice(0,220)}).join('\n'):'（暂无历史回复）'));
  return a.length?'\n\n'+a.join('\n'):''}
 function openCreate(fromCp){ctab='info';newDraft();if(fromCp){stack.push(V);V={n:'create',from:'cp'};draw()}else{stack=[];V={n:'create',from:'wx'};window.openApp('创建角色')}}
 window.CHX={create:function(){openCreate(0)},prompt:promptFor,
