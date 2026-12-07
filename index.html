@@ -2944,21 +2944,21 @@ function click(e){var b=e.target.closest('[data-a]');if(!b)return;var k=b.datase
 if(c=='x')window.closeApp();else if(c=='cb'){wc='';render()}else if(c=='c'){wc=id;tb=0;render()}else if(c=='al'){all=!all;render()}else if(c=='up')pick();
 else if(c=='n'){if(id==1)pick();else{tb=+id;wc='';render()}}
 else if(c=='sq'){sq=!sq;if(!sq)wq='';render();var i=R.querySelector('#wqi');if(i)i.focus()}
-else if(c=='mo'){if(W.f.length&&confirm('清空仓库全部文件？')){W.f.forEach(function(f){db('d',f.id)});W.f=[];save();ann();render()}else if(!W.f.length)T('仓库是空的')}
+else if(c=='mo'){if(W.f.length&&confirm('清空仓库全部文件？')){W.f.forEach(function(f){cdel(f);db('d',f.id)});W.f=[];save();ann();render()}else if(!W.f.length)T('仓库是空的')}
 else if(c=='fm'){sh=id;render()}else if(c=='sc'){sh=0;render()}
 else if(c=='mv'){f=fid(sh);if(f&&!f.o){f.c=id;save();ann()}sh=0;render()}
-else if(c=='del'){if(confirm('删除这个文件？')){W.f=W.f.filter(function(x){return x.id!=sh});db('d',sh);save();ann();sh=0;render()}}
+else if(c=='del'){if(confirm('删除这个文件？')){cdel(fid(sh));W.f=W.f.filter(function(x){return x.id!=sh});db('d',sh);save();ann();sh=0;render()}}
 else if(c=='gd'){f=fid(sh);sh=0;render();if(f&&f.o)rget(f);else if(f)db('g',f.id).then(function(bl){if(!bl){T('文件内容不可用');return}var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.n;document.body.appendChild(a);a.click();a.remove()})}}
 /* ---- 共享：仓库里自己上传的文件，所有联机用户都能看到并下载（文件留在上传者手机里，点对点中转） ---- */
 var RF={},TR={},CH='wh-pub',CK=98304,MAX=40*1048576,at,rt1;
 var UID=(function(){try{var u=localStorage.getItem('wh_uid');if(!u){u=Math.random().toString(36).slice(2,10);localStorage.setItem('wh_uid',u)}return u}catch(e){return Math.random().toString(36).slice(2,10)}})();
 function myName(){try{var m=JSON.parse(localStorage.getItem('lj_me'));return(m&&m.name)||'旅人'}catch(e){return'旅人'}}
 function net(){return window.LJ&&LJ.NET}
-function off(f){return Date.now()-f.seen>75000}
+function off(f){return !f.cl&&Date.now()-f.seen>75000}
 function allf(){var a=W.f.slice(),k;for(k in RF)a.push(RF[k]);return a.sort(function(x,y){return y.t-x.t})}
 function nsend(ev,d){var N=net();if(N)N.send(CH,ev,d)}
-function cat(){nsend('cat',{o:UID,on:myName(),f:W.f.filter(function(f){return!f.dl&&f.s<=MAX}).slice(0,300).map(function(f){return{id:f.id,n:f.n,s:f.s,c:f.c,t:f.t}})})}
-function ann(){clearTimeout(at);at=setTimeout(cat,600)}
+function cat(){nsend('cat',{o:UID,on:myName(),f:W.f.filter(function(f){return!f.dl&&!f.cid&&f.s<=MAX}).slice(0,300).map(function(f){return{id:f.id,n:f.n,s:f.s,c:f.c,t:f.t}})})}
+function ann(){clearTimeout(at);at=setTimeout(function(){cat();sync()},600)}
 function refresh(){clearTimeout(rt1);rt1=setTimeout(function(){if(!R||!R.isConnected||sh)return;if(sq){var l=R.querySelector('#fl');if(l)l.innerHTML=fls()}else render()},300)}
 var OK=/^[\w.\-]{1,40}$/;
 function onMsg(ev,d){if(!d||typeof d!='object')return;
@@ -2979,7 +2979,7 @@ fr.onload=function(){var s=String(fr.result);nsend('ck',{to:d.from,o:UID,id:d.id
 fr.onerror=function(){delete TR[key]};fr.readAsDataURL(bl.slice(i*CK,(i+1)*CK))})()})}
 function tmo(k){var t=TR['r'+k];if(!t)return;clearTimeout(t.h);t.h=setTimeout(function(){fail(k,'下载超时，对方可能已离线')},15000)}
 function fail(k,m){var t=TR['r'+k];if(!t)return;clearTimeout(t.h);delete TR['r'+k];T(m)}
-function rget(f){if(f.s>MAX){T('文件太大，无法在线传输');return}if(off(f)){T('对方当前不在线，稍后再试');return}if(TR['r'+f.id]){T('正在下载中…');return}
+function rget(f){if(f.cl)return cget(f);if(f.s>MAX){T('文件太大，无法在线传输');return}if(off(f)){T('对方当前不在线，稍后再试');return}if(TR['r'+f.id]){T('正在下载中…');return}
 TR['r'+f.id]={f:f,p:[],g:0,n:0,h:0};tmo(f.id);T('开始下载「'+f.n+'」');nsend('get',{to:f.o,from:UID,id:f.rid})}
 function recv(d){var key=d.o+'~'+d.id,t=TR['r'+key];if(!t||typeof d.i!='number'||typeof d.n!='number'||d.n<1||d.n>600||d.i<0||d.i>=d.n||typeof d.d!='string')return;
 t.n=d.n;if(!t.p[d.i]){t.p[d.i]=d.d;t.g++}tmo(key);
@@ -2989,12 +2989,24 @@ try{for(var j=0;j<t.n;j++){var b=atob(t.p[j]),u=new Uint8Array(b.length);for(var
 var bl=new Blob(parts);window.__whAdd(t.f.n,bl,t.f.c,1);
 var a=document.createElement('a'),url=URL.createObjectURL(bl);a.href=url;a.download=t.f.n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},3000);
 T('已下载「'+t.f.n+'」');if(R&&R.isConnected&&!sh)render()}
+
+/* ---- 云端共享：上传的文件存到服务器，所有人随时可见可下载 ---- */
+var CAPI='https://sxauth.1051944727.workers.dev',CMAX=20*1048576,cbusy=0,clt=0;
+function sync(){if(cbusy)return;var f=W.f.filter(function(x){return!x.dl&&!x.cid&&!x.cno&&x.s>0&&x.s<=CMAX})[0];if(!f)return;cbusy=1;
+db('g',f.id).then(function(bl){if(!bl){f.cno=1;save();cbusy=0;sync();return}
+fetch(CAPI+'/wh/up?n='+encodeURIComponent(f.n)+'&c='+encodeURIComponent(f.c)+'&t='+f.t+'&o='+UID+'&on='+encodeURIComponent(myName()),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bl}).then(function(r){return r.json()}).then(function(j){cbusy=0;if(j&&j.ok){f.cid=j.id;f.ck=j.k;save();cat();clist()}else{f.cno=1;save()}sync()}).catch(function(){cbusy=0;setTimeout(sync,20000)})})}
+function cdel(f){if(!f||!f.cid)return;try{fetch(CAPI+'/wh/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:f.cid,k:f.ck})}).then(function(){clist()})}catch(e){}}
+function clist(){fetch(CAPI+'/wh/list',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||!Array.isArray(j.f))return;var mine={},seen={},k;W.f.forEach(function(x){if(x.cid)mine[x.cid]=1});
+j.f.forEach(function(m){if(!m||!m.id||mine[m.id]||m.o==UID)return;var key='c~'+m.id;seen[key]=1;var c=String(m.c||''),ok=CT.some(function(z){return z[0]==c});RF[key]={id:key,cid:m.id,cl:1,o:'c',on:String(m.on||'旅人').slice(0,20),n:String(m.n||'').slice(0,120),s:+m.s||0,c:ok?c:auto(String(m.n||'')),t:+m.t||Date.now(),seen:Date.now()}});
+for(k in RF)if(RF[k].cl&&!seen[k])delete RF[k];refresh()}).catch(function(){})}
+function cget(f){if(TR['r'+f.id]){T('正在下载中…');return}TR['r'+f.id]=1;T('开始下载「'+f.n+'」');
+fetch(CAPI+'/wh/get?id='+encodeURIComponent(f.cid)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){delete TR['r'+f.id];window.__whAdd(f.n,bl,f.c,1);var a=document.createElement('a'),url=URL.createObjectURL(bl);a.href=url;a.download=f.n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},3000);T('已下载「'+f.n+'」');if(R&&R.isConnected&&!sh)render()}).catch(function(){delete TR['r'+f.id];T('下载失败，文件可能已被删除');clist()})}
 var booted=0;
 function boot(){if(window.LJ&&LJ.ensure)LJ.ensure();var N=net();if(!N)return;if(!booted){booted=1;N.join(CH,onMsg);setTimeout(function(){nsend('want',{});cat()},1200)}}
-function wake(){boot();nsend('want',{});cat()}
+function wake(){boot();nsend('want',{});cat();clist();sync()}
 if(window.LJ&&LJ.hooks)LJ.hooks.push(function(w){if(w=='net'&&booted&&net()&&net().ready){nsend('want',{});setTimeout(cat,400)}});
-setInterval(function(){var N=net(),k,ch=0;if(N&&N.ready&&booted)cat();for(k in RF)if(Date.now()-RF[k].seen>600000){delete RF[k];ch=1}if(ch)refresh()},30000);
-setTimeout(boot,1500);
+setInterval(function(){var N=net(),k,ch=0;if(N&&N.ready&&booted)cat();if(R&&R.isConnected)clist();for(k in RF)if(!RF[k].cl&&Date.now()-RF[k].seen>600000){delete RF[k];ch=1}if(ch)refresh()},30000);
+setTimeout(function(){boot();clist();sync()},1500);
 window.APPS=window.APPS||{};window.APPS['仓库']={title:'文件仓库',full:1,render:function(el){el.innerHTML='';R=document.createElement('div');R.className='pw wh';el.appendChild(R);R.onclick=click;R.oninput=function(e){if(e.target.id=='wqi'){wq=e.target.value.trim().toLowerCase();R.querySelector('#fl').innerHTML=fls()}};tb=0;wc='';all=0;wq='';sq=0;sh=0;render();wake()}}
 })();
 /* ---------- 论坛 ---------- */
