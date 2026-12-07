@@ -488,7 +488,7 @@ k.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardD
 $('sxPaste').onclick=function(){function no(){k.focus();$('sxE2').textContent='请长按激活码输入框，选择「粘贴」'}try{navigator.clipboard.readText().then(function(t){if(!t)return no();k.value=fc(t);$('sxE2').textContent=''},no)}catch(e){no()}};
 $('sxBack').onclick=function(){go('sxIdentify','DEVICE CHECK · 01')};
 $('sxGo2').onclick=function(){act(QQ||q.value.trim(),k.value)};
-$('sxGo3').onclick=function(){var a=$('sxP1').value,b=$('sxP2').value,e=$('sxE3');if(a.length<8){e.textContent='密码至少需要 8 位。';$('sxP1').focus();return}if(a!==b){e.textContent='两次输入的密码不一致。';$('sxP2').focus();return}e.textContent='';busy($('sxGo3'),'正在保存…',function(){var h=hpw(a);ls(KP,h);idb('s',KP,h);ls(KU,null);fin('已设置设备密码。下次打开小水机时，需要输入密码进入。')},600)};
+$('sxGo3').onclick=function(){var a=$('sxP1').value,b=$('sxP2').value,e=$('sxE3');if(a.length<8){e.textContent='密码至少需要 8 位。';$('sxP1').focus();return}if(a!==b){e.textContent='两次输入的密码不一致。';$('sxP2').focus();return}e.textContent='';busy($('sxGo3'),'正在保存…',function(){var h=hpw(a);ls(KP,h);idb('s',KP,h);ls('sx_rm',h);ls(KU,null);fin('已设置设备密码。本机下次打开不用再输入，忘记了可在 设置 → 账号与安全 重置。')},600)};
 $('sxSkip').onclick=function(){fin('已跳过密码设置。小水机已经准备就绪。')};
 $('sxGo4').onclick=unlock;$('sxP0').addEventListener('keydown',function(e){if(e.key=='Enter')unlock()});
 $('sxForgot').onclick=function(){forgot=true;if(LIC&&LIC.qq){QQ=LIC.qq;q.value=LIC.qq;qqPrev()}$('sxE2').textContent='';go('sxActivate','RESET PASSWORD · 02');k.value='';if(LIC&&LIC.qq&&DEV)$('sxE2').textContent='请在 QQ 群 @水水 发送：激活 '+LIC.qq+' '+DEV+'，用机器人回复的激活码重置密码。'};
@@ -496,16 +496,16 @@ $('sxFin').onclick=close}
 function fin(t){$('sxDoneT').textContent=t;go('sxDone','SETUP COMPLETE')}
 function close(){var o=ov;if(!o)return;o.style.transition='opacity .4s';o.style.opacity=0;setTimeout(function(){o.remove();if(ov===o)ov=null},420)}
 function unlock(){var m=$('sxE4'),f;try{f=JSON.parse(ls(KU)||'{}')}catch(e){f={}}var now=Date.now();if(f.until&&now<f.until){m.textContent='尝试过于频繁，请 '+Math.ceil((f.until-now)/1000)+' 秒后再试';return}var v=$('sxP0').value;if(!v){m.textContent='请输入密码。';return}
-if(hpw(v)===ls(KP)){ls(KU,null);locked=false;m.textContent='';close()}else{f.n=(f.n||0)+1;if(f.n>=5){f.until=now+60000;f.n=0}ls(KU,JSON.stringify(f));m.textContent='密码不正确。';$('sxP0').select()}}
+if(hpw(v)===ls(KP)){ls(KU,null);ls('sx_rm',ls(KP));locked=false;m.textContent='';close()}else{f.n=(f.n||0)+1;if(f.n>=5){f.until=now+60000;f.n=0}ls(KU,JSON.stringify(f));m.textContent='密码不正确。';$('sxP0').select()}}
 function act(qq,code){var m=$('sxE2'),f;try{f=JSON.parse(ls(KF)||'{}')}catch(e){f={}}var now=Date.now();if(f.until&&now<f.until){m.textContent='尝试过于频繁，请 '+Math.ceil((f.until-now)/1000)+' 秒后再试';return}
 if(!okQQ(qq)){m.textContent='请输入正确的 QQ 号（5–12 位数字）。';return}
 if(REVOKED.indexOf(qq)>=0){m.textContent='该 QQ 号已被停用，请联系管理员。';return}
 if(String(code).replace(/[^A-Za-z0-9]/g,'').length<16){m.textContent='请输入完整的 16 位激活码。';$('sxCode').focus();return}
 var Lc={qq:qq,code:norm(code)};busy($('sxGo2'),'正在验证…',function(){if(valid(DEV,Lc)){post('/api/check',{qq:qq},function(st,j){if(st==200&&j&&j.ok===false){m.textContent='该 QQ 号不在白名单内，请联系管理员。';return}ls(KF,null);save(DEV,Lc);LIC=Lc;okNow=true;if(forgot){ls(KP,null);idb('s',KP,null);ls(KU,null)}forgot=false;locked=false;$('sxP1').value=$('sxP2').value='';go('sxPassword','PASSWORD SETUP · 03')})}else{f.n=(f.n||0)+1;if(f.n>=5){f.until=Date.now()+60000;f.n=0}ls(KF,JSON.stringify(f));m.textContent='激活码无效：请确认 QQ 号、机器码与激活码一致。'}},700)}
 function guard(){var s=load();if(!(okNow&&valid(s.d,s.l))){okNow=false;locked=false;if(!DEV&&s.d)DEV=s.d;show()}else if(locked)show()}
-window.AUTH={get qq(){return LIC&&LIC.qq||null},get device(){return DEV},get ok(){return okNow&&!locked},info:function(){return{qq:LIC&&LIC.qq,device:DEV,activated:okNow}},unbind:function(){save(DEV,null);ls(KP,null);idb('s',KP,null);okNow=false;locked=false;LIC=null;guard()}};
-function init(){var s=load();if(s.d){DEV=s.d;if(valid(s.d,s.l)){okNow=true;LIC=s.l;save(s.d,s.l);if(ls(KP)){locked=true;show()}return}show();return}
-show();Promise.all([idb('g',KD),idb('g',KL),idb('g',KP)]).then(function(r){var d=r[0],l=null;try{l=JSON.parse(r[1]||'null')}catch(e){}if(!d)d=rnd();DEV=d;ls(KD,d);idb('s',KD,d);devShow();if(valid(d,l)){ls(KL,JSON.stringify(l));LIC=l;okNow=true;if(r[2]){ls(KP,r[2]);locked=true;go('sxUnlock','DEVICE UNLOCK')}else fin('已恢复本机授权，小水机已经准备就绪。')}})}
+window.AUTH={get qq(){return LIC&&LIC.qq||null},get device(){return DEV},get ok(){return okNow&&!locked},info:function(){return{qq:LIC&&LIC.qq,device:DEV,activated:okNow}},resetpw:function(){forgot=true;show();setTimeout(function(){var b=$('sxForgot');if(b)b.onclick()},50)},lock:function(){ls('sx_rm',null);if(ls(KP)){locked=true;show()}},unbind:function(){save(DEV,null);ls(KP,null);idb('s',KP,null);okNow=false;locked=false;LIC=null;guard()}};
+function init(){var s=load();if(s.d){DEV=s.d;if(valid(s.d,s.l)){okNow=true;LIC=s.l;save(s.d,s.l);if(ls(KP)&&ls('sx_rm')!==ls(KP)){locked=true;show()}return}show();return}
+show();Promise.all([idb('g',KD),idb('g',KL),idb('g',KP)]).then(function(r){var d=r[0],l=null;try{l=JSON.parse(r[1]||'null')}catch(e){}if(!d)d=rnd();DEV=d;ls(KD,d);idb('s',KD,d);devShow();if(valid(d,l)){ls(KL,JSON.stringify(l));LIC=l;okNow=true;if(r[2]&&ls('sx_rm')!==r[2]){ls(KP,r[2]);locked=true;go('sxUnlock','DEVICE UNLOCK')}else if(r[2]){ls(KP,r[2]);fin('已恢复本机授权，小水机已经准备就绪。')}else fin('已恢复本机授权，小水机已经准备就绪。')}})}
 var lastCk=0;
 function recheck(){if(!okNow||!LIC||!LIC.qq)return;var n=Date.now();if(n-lastCk<60000)return;lastCk=n;post('/api/check',{qq:LIC.qq},function(st,j){if(st==200&&j&&j.ok===false){AUTH.unbind();var e=$('sxE1');if(e)e.textContent='该 QQ 号已不在白名单内，授权已失效，请联系管理员。'}})}
 init();setInterval(guard,2500);document.addEventListener('visibilitychange',function(){guard();if(!document.hidden)recheck()});setTimeout(recheck,1500);setInterval(recheck,300000);
@@ -851,7 +851,7 @@ function mdd(n){var c=cfg.sub[n],ms=c.models||[],m=ms.filter(function(x){return 
 function subReady(n){var c=cfg.sub[n];return !!((base(c.url)||base(cfg.url))&&(c.key||cfg.key))}
 function page(n){var s=stats(),h='';
 if(n=='root'){h=head('设置',1)+'<div class="sxb"><div class="sxc sxp"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4.500"/><path d="M3.500 24c0-5 4-8 8.500-8s8.500 3 8.500 8z"/></svg></div><div class="nm"><b>小水机</b><i>账号 · 10000001</i></div><button class="sc" data-a="toast:扫一扫暂未开放">'+ic(P.scan)+'</button></div>'
-+'<div class="sxc sxg">'+[['user','账号与安全'],['shield','隐私与权限'],['dev','设备管理'],['cloud','云同步']].map(function(x){return srow(x[0],x[1],'toast:'+x[1]+'暂未开放')}).join('')+'</div>'
++'<div class="sxc sxg">'+[['user','账号与安全'],['shield','隐私与权限'],['dev','设备管理'],['cloud','云同步']].map(function(x){return srow(x[0],x[1],x[1]=='账号与安全'?'resetpw':'toast:'+x[1]+'暂未开放')}).join('')+'</div>'
 +'<div class="sxc sxg">'+[['bell','消息通知'],['spk','语音与通话'],['brush','界面与主题'],['Aa','字体与显示']].map(function(x){return srow(x[0],x[1],x[1]=='界面与主题'?'beauty':'toast:'+x[1]+'暂未开放')}).join('')+'</div>'
 +'<div class="sxc sxg">'+srow('flask','功能实验室','toast:功能实验室暂未开放')+srow('layers','更多功能','nav:more')+'</div><div class="sxc sxg">'+srow('info','关于小水机','toast:小水机 v1.0')+'</div></div>'}
 else if(n=='more'){h=head('更多功能')+'<div class="sxb"><div class="sxc sxg">'+srow('code','API 管理','nav:api')+'</div></div>'}
@@ -876,7 +876,7 @@ function addModel(){var id=(prompt('模型 ID（如 gpt-4o）')||'').trim();if(!
 function act(a){var p=a.split(':'),c=p[0],v=p.slice(1).join(':');
 if(c=='back'){if(stack.length>1){stack.pop();dd=0;sdd='';draw()}else window.closeApp()}
 else if(c=='nav'){stack.push(v);dd=0;sdd='';el.innerHTML='<div class="sx">'+page(v)+'</div>'}
-else if(c=='beauty')window.openApp('美化');
+else if(c=='beauty')window.openApp('美化');else if(c=='resetpw'){if(window.AUTH&&AUTH.resetpw)AUTH.resetpw()}
  else if(c=='toast')tw(v);
 else if(c=='eye'){var i=el.querySelector('input[data-k="key"]'),t=i.type=='password';i.type=t?'text':'password';el.querySelector('.sxi button').innerHTML=ic(t?P.eyeoff:P.eye)}
 else if(c=='copy'){if(!cfg.key)return tw('密钥为空');try{navigator.clipboard.writeText(cfg.key);tw('已复制密钥')}catch(e){tw('复制失败')}}
@@ -1354,7 +1354,7 @@ var css='.ol{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;backgro
 '.ol .nav{position:absolute;left:calc(41*var(--u));top:calc(1663*var(--u));width:calc(606*var(--u));height:calc(116*var(--u));border-radius:calc(58*var(--u));background:#fff;box-shadow:0 calc(6*var(--u)) calc(24*var(--u)) rgba(0,0,0,.1)}'+
 '.ol .sb{position:absolute;left:calc(685*var(--u));top:calc(1663*var(--u));width:calc(117*var(--u));height:calc(116*var(--u));border-radius:50%;background:#fff;box-shadow:0 calc(6*var(--u)) calc(24*var(--u)) rgba(0,0,0,.1)}'+
 '.ol .ni{position:absolute;top:calc(1688*var(--u));width:calc(66*var(--u));height:calc(66*var(--u));transform:translateX(-50%);cursor:pointer}.ol .ni svg,.ol .sb svg{width:100%;height:100%;display:block}'+
-'.ol .hb{position:absolute;left:calc(281*var(--u));top:calc(1817*var(--u));width:calc(288*var(--u));height:calc(6*var(--u));border-radius:4px;background:#d4d4d4;cursor:pointer}';
+'.ol .hb{position:absolute;left:50%;transform:translateX(-50%);top:calc(1792*var(--u));height:calc(56*var(--u));padding:0 calc(30*var(--u)) 0 calc(22*var(--u));border-radius:calc(28*var(--u));background:#fff;box-shadow:0 calc(4*var(--u)) calc(16*var(--u)) rgba(0,0,0,.1);display:flex;align-items:center;gap:calc(8*var(--u));font-size:calc(26*var(--u));color:#333;cursor:pointer;white-space:nowrap}.ol .hb svg{width:calc(26*var(--u));height:calc(26*var(--u))}';
 function sv(p,f){return '<svg viewBox="0 0 48 48" fill="'+(f||'none')+'" stroke="#555" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
 var chev='<svg viewBox="0 0 12 20" width="100%" height="100%" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l8 8-8 8"/></svg>';
 function T(x,y,s,t,c,ex){return '<div class="a'+(c?' '+c:'')+'" style="left:calc('+x+'*var(--u));top:calc('+y+'*var(--u));font-size:calc('+s+'*var(--u));transform:translateY(-50%);'+(ex||'')+'">'+t+'</div>'}
@@ -1394,11 +1394,11 @@ function render(el){
   [415,sv('<path d="M6 23L24 6l18 17M10 20v22h10V30h8v12h10V20"/>')],
   [567,sv('<path d="M24 42S5 30 5 17c0-6 4.500-10 10-10 4 0 7.500 2.500 9 6 1.500-3.500 5-6 9-6 5.500 0 10 4 10 10 0 13-19 25-19 25z"/>')]];
  ic.forEach(function(n,i){h+='<div class="ni" data-n="'+i+'" style="left:calc('+n[0]+'*var(--u))">'+n[1]+'</div>'});
- h+='<div class="hb" id="olhb"></div></div></div>';
+ h+='<div class="hb" id="olhb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回桌面</div></div></div>';
  el.innerHTML=h;
  var r=el.firstChild;
  r.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){r.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');x.style.width=''});t.classList.add('on');t.style.width='calc(168*var(--u))'}});
- r.querySelector('#olhb').onclick=function(){window.closeApp()};
+ r.querySelector('#olhb').onclick=function(){window.closeApp()};var hn=r.querySelector('.ni[data-n="2"]');if(hn)hn.onclick=function(e){e.stopPropagation();window.closeApp()};
  var ck=r.querySelector('#olck');function tick(){if(!ck.isConnected)return;var d=new Date(),H=d.getHours(),m=d.getMinutes();ck.textContent=('0'+(H%12||12)).slice(-2)+':'+('0'+m).slice(-2)+' '+(H>=12?'pm':'am');setTimeout(tick,10000)}tick();
 }
 window.APPS['线下剧情']={title:'线下剧情',full:1,render:render};
