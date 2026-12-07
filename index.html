@@ -417,6 +417,9 @@ function fmt(s,g){return s.match(new RegExp('.{1,'+g+'}','g')).join('-')}
 function norm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function mkCode(qq,dev){return fmt(b32(sha256(SECRET+'|'+qq+'|'+norm(dev)),16),4)}
 function okQQ(q){return /^[1-9][0-9]{4,11}$/.test(q)}
+/* 授权服务器：默认与本页同源；若页面和服务器不在同一地址，把下面 API 改成 https://你的域名 */
+var API=window.SX_API||'https://xsj-api.youzejiang54.workers.dev';
+function post(p,b,cb){var done=false,c=typeof AbortController!='undefined'?new AbortController():null,tm=setTimeout(function(){if(c)try{c.abort()}catch(e){}end(0,null)},8000);function end(s,j){if(done)return;done=true;clearTimeout(tm);cb(s,j)}try{fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:c?c.signal:undefined}).then(function(r){return r.json().then(function(j){end(r.status,j)},function(){end(r.status,null)})}).catch(function(){end(0,null)})}catch(e){end(0,null)}}
 
 var REVOKED=[];/* 封禁的QQ号：在这里填写，如 ['123456789'] */
 var LS=window.localStorage,KD='sx_dev',KL='sx_lic',KF='sx_fail',ov=null,okNow=false,DEV='',LIC=null;
@@ -462,7 +465,14 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-eye]');if(
 $('sxCopy').onclick=function(){var t=DEV,b=$('sxCopy');function ok(){b.textContent='已复制 ✓';setTimeout(function(){b.textContent='复制机器码'},1600)}function fb(){var m=$('sxMachine');try{m.removeAttribute('readonly');m.select();m.setSelectionRange(0,99);document.execCommand('copy');m.setAttribute('readonly','')}catch(e){}ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
 q.oninput=function(){q.value=q.value.replace(/\D/g,'').slice(0,12);$('sxE1').textContent='';qqPrev()};
 q.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData);t=t&&t.getData('text');if(!t)return;e.preventDefault();q.value=t.replace(/\D/g,'').slice(0,12);qqPrev()});
-$('sxGo1').onclick=function(){var v=q.value.trim();if(!okQQ(v)){$('sxE1').textContent='请输入正确格式的 QQ 号码。';q.focus();return}if(REVOKED.indexOf(v)>=0){$('sxE1').textContent='该 QQ 号已被停用，请联系管理员。';return}QQ=v;busy($('sxGo1'),'正在识别…',function(){$('sxE2').textContent='';go('sxActivate','DEVICE ACTIVATION · 02')},500)};
+$('sxGo1').onclick=function(){var v=q.value.trim();if(!okQQ(v)){$('sxE1').textContent='请输入正确格式的 QQ 号码。';q.focus();return}if(REVOKED.indexOf(v)>=0){$('sxE1').textContent='该 QQ 号已被停用，请联系管理员。';return}QQ=v;if(!DEV){$('sxE1').textContent='机器码读取中，请稍后再试。';return}
+var b1=$('sxGo1'),o1=b1.textContent;b1.disabled=true;b1.textContent='正在识别…';
+post('/api/register',{qq:v,dev:DEV},function(st,j){b1.disabled=false;b1.textContent=o1;
+if(st==200&&j&&j.code){$('sxE2').textContent='';k.value=j.code;go('sxActivate','DEVICE ACTIVATION · 02');setTimeout(function(){act(v,j.code)},300);return}
+if(st==403&&j&&j.err=='not_whitelisted'){$('sxE1').textContent='该 QQ 号不在白名单内，请联系管理员添加。';return}
+if(st==403&&j&&j.err=='device_limit'){$('sxE1').textContent='该 QQ 绑定的设备数已达上限，请联系管理员。';return}
+if(st==429){$('sxE1').textContent='请求过于频繁，请稍后再试。';return}
+$('sxE2').textContent='无法连接授权服务器，可手动输入管理员发放的激活码。';go('sxActivate','DEVICE ACTIVATION · 02')})};
 k.oninput=function(){k.value=fc(k.value);$('sxE2').textContent=''};
 k.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData);t=t&&t.getData('text');if(!t)return;e.preventDefault();k.value=fc(t);$('sxE2').textContent=''});
 $('sxPaste').onclick=function(){function no(){k.focus();$('sxE2').textContent='请长按激活码输入框，选择「粘贴」'}try{navigator.clipboard.readText().then(function(t){if(!t)return no();k.value=fc(t);$('sxE2').textContent=''},no)}catch(e){no()}};
@@ -471,7 +481,7 @@ $('sxGo2').onclick=function(){act(QQ||q.value.trim(),k.value)};
 $('sxGo3').onclick=function(){var a=$('sxP1').value,b=$('sxP2').value,e=$('sxE3');if(a.length<8){e.textContent='密码至少需要 8 位。';$('sxP1').focus();return}if(a!==b){e.textContent='两次输入的密码不一致。';$('sxP2').focus();return}e.textContent='';busy($('sxGo3'),'正在保存…',function(){var h=hpw(a);ls(KP,h);idb('s',KP,h);ls(KU,null);fin('已设置设备密码。下次打开小水机时，需要输入密码进入。')},600)};
 $('sxSkip').onclick=function(){fin('已跳过密码设置。小水机已经准备就绪。')};
 $('sxGo4').onclick=unlock;$('sxP0').addEventListener('keydown',function(e){if(e.key=='Enter')unlock()});
-$('sxForgot').onclick=function(){forgot=true;if(LIC&&LIC.qq){QQ=LIC.qq;q.value=LIC.qq;qqPrev()}$('sxE2').textContent='';go('sxActivate','RESET PASSWORD · 02')};
+$('sxForgot').onclick=function(){forgot=true;if(LIC&&LIC.qq){QQ=LIC.qq;q.value=LIC.qq;qqPrev()}$('sxE2').textContent='';go('sxActivate','RESET PASSWORD · 02');if(LIC&&LIC.qq&&DEV)post('/api/register',{qq:LIC.qq,dev:DEV},function(st,j){if(st==200&&j&&j.code)k.value=j.code})};
 $('sxFin').onclick=close}
 function fin(t){$('sxDoneT').textContent=t;go('sxDone','SETUP COMPLETE')}
 function close(){var o=ov;if(!o)return;o.style.transition='opacity .4s';o.style.opacity=0;setTimeout(function(){o.remove();if(ov===o)ov=null},420)}
@@ -481,12 +491,14 @@ function act(qq,code){var m=$('sxE2'),f;try{f=JSON.parse(ls(KF)||'{}')}catch(e){
 if(!okQQ(qq)){m.textContent='请输入正确的 QQ 号（5–12 位数字）。';return}
 if(REVOKED.indexOf(qq)>=0){m.textContent='该 QQ 号已被停用，请联系管理员。';return}
 if(String(code).replace(/[^A-Za-z0-9]/g,'').length<16){m.textContent='请输入完整的 16 位激活码。';$('sxCode').focus();return}
-var Lc={qq:qq,code:norm(code)};busy($('sxGo2'),'正在验证…',function(){if(valid(DEV,Lc)){ls(KF,null);save(DEV,Lc);LIC=Lc;okNow=true;if(forgot){ls(KP,null);idb('s',KP,null);ls(KU,null)}forgot=false;locked=false;$('sxP1').value=$('sxP2').value='';go('sxPassword','PASSWORD SETUP · 03')}else{f.n=(f.n||0)+1;if(f.n>=5){f.until=Date.now()+60000;f.n=0}ls(KF,JSON.stringify(f));m.textContent='激活码无效：请确认 QQ 号、机器码与激活码一致。'}},700)}
+var Lc={qq:qq,code:norm(code)};busy($('sxGo2'),'正在验证…',function(){if(valid(DEV,Lc)){post('/api/check',{qq:qq},function(st,j){if(st==200&&j&&j.ok===false){m.textContent='该 QQ 号不在白名单内，请联系管理员。';return}ls(KF,null);save(DEV,Lc);LIC=Lc;okNow=true;if(forgot){ls(KP,null);idb('s',KP,null);ls(KU,null)}forgot=false;locked=false;$('sxP1').value=$('sxP2').value='';go('sxPassword','PASSWORD SETUP · 03')})}else{f.n=(f.n||0)+1;if(f.n>=5){f.until=Date.now()+60000;f.n=0}ls(KF,JSON.stringify(f));m.textContent='激活码无效：请确认 QQ 号、机器码与激活码一致。'}},700)}
 function guard(){var s=load();if(!(okNow&&valid(s.d,s.l))){okNow=false;locked=false;if(!DEV&&s.d)DEV=s.d;show()}else if(locked)show()}
 window.AUTH={get qq(){return LIC&&LIC.qq||null},get device(){return DEV},get ok(){return okNow&&!locked},info:function(){return{qq:LIC&&LIC.qq,device:DEV,activated:okNow}},unbind:function(){save(DEV,null);ls(KP,null);idb('s',KP,null);okNow=false;locked=false;LIC=null;guard()}};
 function init(){var s=load();if(s.d){DEV=s.d;if(valid(s.d,s.l)){okNow=true;LIC=s.l;save(s.d,s.l);if(ls(KP)){locked=true;show()}return}show();return}
 show();Promise.all([idb('g',KD),idb('g',KL),idb('g',KP)]).then(function(r){var d=r[0],l=null;try{l=JSON.parse(r[1]||'null')}catch(e){}if(!d)d=rnd();DEV=d;ls(KD,d);idb('s',KD,d);devShow();if(valid(d,l)){ls(KL,JSON.stringify(l));LIC=l;okNow=true;if(r[2]){ls(KP,r[2]);locked=true;go('sxUnlock','DEVICE UNLOCK')}else fin('已恢复本机授权，小水机已经准备就绪。')}})}
-init();setInterval(guard,2500);document.addEventListener('visibilitychange',guard);
+var lastCk=0;
+function recheck(){if(!okNow||!LIC||!LIC.qq)return;var n=Date.now();if(n-lastCk<60000)return;lastCk=n;post('/api/check',{qq:LIC.qq},function(st,j){if(st==200&&j&&j.ok===false){AUTH.unbind();var e=$('sxE1');if(e)e.textContent='该 QQ 号已不在白名单内，授权已失效，请联系管理员。'}})}
+init();setInterval(guard,2500);document.addEventListener('visibilitychange',function(){guard();if(!document.hidden)recheck()});setTimeout(recheck,1500);setInterval(recheck,300000);
 new MutationObserver(function(){if((!okNow||locked)&&!(ov&&ov.isConnected))guard()}).observe(document.documentElement,{childList:true,subtree:true});
 
 })();
