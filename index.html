@@ -474,11 +474,11 @@ q.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardD
 $('sxGo1').onclick=function(){var v=q.value.trim();if(!okQQ(v)){$('sxE1').textContent='请输入正确格式的 QQ 号码。';q.focus();return}if(REVOKED.indexOf(v)>=0){$('sxE1').textContent='该 QQ 号已被停用，请联系管理员。';return}QQ=v;if(!DEV){$('sxE1').textContent='机器码读取中，请稍后再试。';return}
 var b1=$('sxGo1'),o1=b1.textContent;b1.disabled=true;b1.textContent='正在识别…';
 post('/api/register',{qq:v,dev:DEV},function(st,j){b1.disabled=false;b1.textContent=o1;
-if(st==200&&j&&j.code){$('sxE2').textContent='';k.value=j.code;go('sxActivate','DEVICE ACTIVATION · 02');setTimeout(function(){act(v,j.code)},300);return}
+if(st==200&&j&&(j.code||j.ok)){k.value='';$('sxE2').textContent='请在 QQ 群 @水水 发送：激活 '+v+' '+DEV+'，把机器人回复的激活码粘贴到这里。';go('sxActivate','DEVICE ACTIVATION · 02');return}
 if(st==403&&j&&j.err=='not_whitelisted'){$('sxE1').textContent='该 QQ 号不在白名单内，请联系管理员添加。';return}
 if(st==403&&j&&j.err=='device_limit'){$('sxE1').textContent='该 QQ 绑定的设备数已达上限，请联系管理员。';return}
 if(st==429){$('sxE1').textContent='请求过于频繁，请稍后再试。';return}
-$('sxE2').textContent='无法连接授权服务器，可手动输入管理员发放的激活码。';go('sxActivate','DEVICE ACTIVATION · 02')})};
+$('sxE2').textContent='无法连接授权服务器，请在 QQ 群 @水水 获取激活码后输入。';go('sxActivate','DEVICE ACTIVATION · 02')})};
 k.oninput=function(){k.value=fc(k.value);$('sxE2').textContent=''};
 k.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData);t=t&&t.getData('text');if(!t)return;e.preventDefault();k.value=fc(t);$('sxE2').textContent=''});
 $('sxPaste').onclick=function(){function no(){k.focus();$('sxE2').textContent='请长按激活码输入框，选择「粘贴」'}try{navigator.clipboard.readText().then(function(t){if(!t)return no();k.value=fc(t);$('sxE2').textContent=''},no)}catch(e){no()}};
@@ -487,7 +487,7 @@ $('sxGo2').onclick=function(){act(QQ||q.value.trim(),k.value)};
 $('sxGo3').onclick=function(){var a=$('sxP1').value,b=$('sxP2').value,e=$('sxE3');if(a.length<8){e.textContent='密码至少需要 8 位。';$('sxP1').focus();return}if(a!==b){e.textContent='两次输入的密码不一致。';$('sxP2').focus();return}e.textContent='';busy($('sxGo3'),'正在保存…',function(){var h=hpw(a);ls(KP,h);idb('s',KP,h);ls(KU,null);fin('已设置设备密码。下次打开小水机时，需要输入密码进入。')},600)};
 $('sxSkip').onclick=function(){fin('已跳过密码设置。小水机已经准备就绪。')};
 $('sxGo4').onclick=unlock;$('sxP0').addEventListener('keydown',function(e){if(e.key=='Enter')unlock()});
-$('sxForgot').onclick=function(){forgot=true;if(LIC&&LIC.qq){QQ=LIC.qq;q.value=LIC.qq;qqPrev()}$('sxE2').textContent='';go('sxActivate','RESET PASSWORD · 02');if(LIC&&LIC.qq&&DEV)post('/api/register',{qq:LIC.qq,dev:DEV},function(st,j){if(st==200&&j&&j.code)k.value=j.code})};
+$('sxForgot').onclick=function(){forgot=true;if(LIC&&LIC.qq){QQ=LIC.qq;q.value=LIC.qq;qqPrev()}$('sxE2').textContent='';go('sxActivate','RESET PASSWORD · 02');k.value='';if(LIC&&LIC.qq&&DEV)$('sxE2').textContent='请在 QQ 群 @水水 发送：激活 '+LIC.qq+' '+DEV+'，用机器人回复的激活码重置密码。'};
 $('sxFin').onclick=close}
 function fin(t){$('sxDoneT').textContent=t;go('sxDone','SETUP COMPLETE')}
 function close(){var o=ov;if(!o)return;o.style.transition='opacity .4s';o.style.opacity=0;setTimeout(function(){o.remove();if(ov===o)ov=null},420)}
