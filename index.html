@@ -456,7 +456,7 @@ function html(){return '<div class="ambient"><i class="glow a"></i><i class="glo
 +'<div class="qq-profile" id="sxProf" aria-live="polite"><div class="qq-avatar-wrap"><img id="sxAv" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><span class="avatar-status" id="sxAvS">等待识别</span></div><div class="qq-info"><div class="qq-name" id="sxQn">QQ 资料预览</div><div class="qq-number" id="sxQnum">输入 QQ 号后尝试加载头像</div><div class="qq-note" id="sxQnote">头像来自公开头像图片服务；仅用于核对号码。</div></div></div><div class="error" id="sxE1"></div></div>'
 +'<button type="button" class="primary" id="sxGo1">确认身份并继续　→</button></section>'
 +'<section class="screen" id="sxActivate">'+drop('sxw2')+'<h1>输入激活码</h1><p class="sub">身份信息已填写，请输入分配给这台设备的专属激活码。</p><div class="progress"><small>01 已识别</small><div class="bar on"><i></i></div><div class="bar on"><i></i></div><small>02 激活设置</small></div>'
-+'<div class="group"><div class="label"><label for="sxCode">设备激活码</label><span>ACTIVATION CODE</span></div><div class="password-wrap"><input id="sxCode" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"><button type="button" class="eye" id="sxPaste">粘贴</button></div><div class="hint">激活码需与机器码及 QQ 登记信息匹配，换设备需重新授权。</div><div class="error" id="sxE2"></div></div>'
++'<div class="group"><div class="label"><label for="sxCode">设备激活码</label><span>ACTIVATION CODE</span></div><div class="password-wrap"><input id="sxCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button type="button" class="eye" id="sxPaste">粘贴</button></div><div class="hint">激活码需与机器码及 QQ 登记信息匹配，换设备需重新授权。</div><div class="error" id="sxE2"></div></div>'
 +'<button type="button" class="primary" id="sxGo2">验证激活码　→</button><button type="button" class="ghost" id="sxBack">返回修改身份信息</button></section>'
 +'<section class="screen" id="sxPassword">'+drop('sxw3')+'<h1>设置设备密码</h1><p class="sub">激活验证通过。请设置登录密码，之后可使用密码进入小水机。</p><div class="progress"><small>01 已激活</small><div class="bar on"><i></i></div><div class="bar on"><i></i></div><small>02 设置密码</small></div>'
 +pwBox('sxP1','设置密码','NEW PASSWORD','至少 8 位','new-password')+'</div>'+pwBox('sxP2','确认密码','CONFIRM','再次输入密码','new-password')+'<div class="error" id="sxE3"></div></div>'
@@ -486,11 +486,11 @@ if(st==403&&j&&j.err=='not_whitelisted'){$('sxE1').textContent='该 QQ 号不在
 if(st==403&&j&&j.err=='device_limit'){$('sxE1').textContent='该 QQ 绑定的设备数已达上限，请联系管理员。';return}
 if(st==429){$('sxE1').textContent='请求过于频繁，请稍后再试。';return}
 $('sxE2').textContent='无法连接授权服务器，请在 QQ 群 @水水 获取激活码后输入。';go('sxActivate','DEVICE ACTIVATION · 02')})};
-k.oninput=function(){k.value=fc(k.value);$('sxE2').textContent=''};
+k.oninput=function(e){if(e&&e.isComposing)return;var b=k.value,v=b.toUpperCase().replace(/[^A-Z0-9\-\s]/g,'');if(v!==b){var p=k.selectionStart-(b.length-v.length);k.value=v;try{k.setSelectionRange(p,p)}catch(_){}}$('sxE2').textContent=''};k.addEventListener('compositionend',function(){k.oninput()});k.addEventListener('blur',function(){if(norm(k.value).length>=16)k.value=fc(k.value)});
 k.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData);t=t&&t.getData('text');if(!t)return;e.preventDefault();k.value=fc(t);$('sxE2').textContent=''});
 $('sxPaste').onclick=function(){function no(){k.focus();$('sxE2').textContent='请长按激活码输入框，选择「粘贴」'}try{navigator.clipboard.readText().then(function(t){if(!t)return no();k.value=fc(t);$('sxE2').textContent=''},no)}catch(e){no()}};
 $('sxBack').onclick=function(){go('sxIdentify','DEVICE CHECK · 01')};
-$('sxGo2').onclick=function(){act(QQ||q.value.trim(),k.value)};
+$('sxGo2').onclick=function(){k.value=fc(k.value);act(QQ||q.value.trim(),k.value)};
 $('sxGo3').onclick=function(){var a=$('sxP1').value,b=$('sxP2').value,e=$('sxE3');if(a.length<8){e.textContent='密码至少需要 8 位。';$('sxP1').focus();return}if(a!==b){e.textContent='两次输入的密码不一致。';$('sxP2').focus();return}e.textContent='';busy($('sxGo3'),'正在保存…',function(){var h=hpw(a);ls(KP,h);idb('s',KP,h);ls('sx_rm',h);ls(KU,null);fin('已设置设备密码。本机下次打开不用再输入，忘记了可在 设置 → 账号与安全 重置。')},600)};
 $('sxSkip').onclick=function(){fin('已跳过密码设置。小水机已经准备就绪。')};
 $('sxGo4').onclick=unlock;$('sxP0').addEventListener('keydown',function(e){if(e.key=='Enter')unlock()});
