@@ -431,7 +431,7 @@ function norm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function mkCode(qq,dev){return fmt(b32(sha256(SECRET+'|'+qq+'|'+norm(dev)),16),4)}
 function okQQ(q){return /^[1-9][0-9]{4,11}$/.test(q)}
 /* 授权服务器：默认与本页同源；若页面和服务器不在同一地址，把下面 API 改成 https://你的域名 */
-var API=window.SX_API||'https://xsj-api.youzejiang54.workers.dev';
+var API=window.SX_API||'https://sxauth.1051944727.workers.dev';
 function post(p,b,cb){var done=false,c=typeof AbortController!='undefined'?new AbortController():null,tm=setTimeout(function(){if(c)try{c.abort()}catch(e){}end(0,null)},8000);function end(s,j){if(done)return;done=true;clearTimeout(tm);cb(s,j)}try{fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:c?c.signal:undefined}).then(function(r){return r.json().then(function(j){end(r.status,j)},function(){end(r.status,null)})}).catch(function(){end(0,null)})}catch(e){end(0,null)}}
 
 var REVOKED=[];/* 封禁的QQ号：在这里填写，如 ['123456789'] */
